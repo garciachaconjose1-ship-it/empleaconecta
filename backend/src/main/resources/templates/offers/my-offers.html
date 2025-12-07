@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Mis Ofertas - EmpleaConecta</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="bg-light py-2">
+            <div class="container">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Mis Ofertas</li>
+                </ol>
+            </div>
+        </nav>
+
+        <section class="py-5">
+            <div class="container">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                            <h1 class="display-5 fw-bold mb-0">
+                                <i class="fas fa-briefcase me-2 text-primary"></i>Mis Ofertas
+                            </h1>
+                            <a href="/offers/create" class="btn btn-primary">
+                                <i class="fas fa-plus-circle me-2"></i>Nueva Oferta
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div th:if="${offers == null or #lists.isEmpty(offers)}" class="row">
+                    <div class="col-12">
+                        <div class="card shadow-sm">
+                            <div class="card-body text-center py-5">
+                                <i class="fas fa-briefcase text-muted display-1 mb-3"></i>
+                                <h3 class="text-muted mb-3">No tienes ofertas aún</h3>
+                                <p class="text-muted mb-4">Crea tu primera oferta de empleo para comenzar a recibir candidaturas</p>
+                                <a href="/offers/create" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-plus-circle me-2"></i>Crear Primera Oferta
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${offers != null and !#lists.isEmpty(offers)}">
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <p class="text-muted">
+                                Mostrando <strong th:text="${totalOffers}">0</strong> oferta(s) en total
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div th:each="offer : ${offers}" class="col-12 mb-4">
+                            <div class="card shadow-sm offer-card">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h5 class="card-title mb-2">
+                                                <a th:href="@{/offers/{id}(id=${offer.id})}" 
+                                                   class="text-decoration-none text-primary"
+                                                   th:text="${offer.title}">Título de la Oferta</a>
+                                            </h5>
+                                            <p class="text-muted mb-2">
+                                                <i class="fas fa-building me-2"></i>
+                                                <span th:text="${offer.companyName}">Empresa</span>
+                                            </p>
+                                            <p class="text-muted mb-2" th:if="${offer.location != null}">
+                                                <i class="fas fa-map-marker-alt me-2"></i>
+                                                <span th:text="${offer.location}">Ubicación</span>
+                                            </p>
+                                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                                <span class="badge bg-info" th:if="${offer.contractType != null}" 
+                                                      th:text="${offer.contractType}">Tipo</span>
+                                                <span class="badge bg-secondary" th:if="${offer.workMode != null}" 
+                                                      th:text="${offer.workMode}">Modalidad</span>
+                                                <span class="badge" 
+                                                      th:classappend="${offer.status == 'PUBLISHED'} ? 'bg-success' : 'bg-warning'"
+                                                      th:text="${offer.status}">Estado</span>
+                                            </div>
+                                            <p class="card-text text-muted" 
+                                               th:if="${offer.description != null}"
+                                               th:text="${#strings.length(offer.description) > 200 ? #strings.substring(offer.description, 0, 200) + '...' : offer.description}">
+                                                Descripción de la oferta...
+                                            </p>
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            <div class="mb-3">
+                                                <p class="mb-1" th:if="${offer.salaryMin != null and offer.salaryMax != null}">
+                                                    <strong class="text-success">
+                                                        <span th:text="${#numbers.formatDecimal(offer.salaryMin, 0, 'COMMA', 0, 'POINT') + '€ - ' + #numbers.formatDecimal(offer.salaryMax, 0, 'COMMA', 0, 'POINT') + '€'}">Salario</span>
+                                                    </strong>
+                                                </p>
+                                                <small class="text-muted" th:if="${offer.createdAt != null}">
+                                                    <i class="fas fa-calendar me-1"></i>
+                                                    <span th:text="${#temporals.format(offer.createdAt, 'dd/MM/yyyy')}">Fecha</span>
+                                                </small>
+                                            </div>
+                                            <div class="d-grid gap-2">
+                                                <a th:href="@{/offers/{id}(id=${offer.id})}" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye me-1"></i>Ver Detalles
+                                                </a>
+                                                <a th:href="@{/offers/{id}/edit(id=${offer.id})}" 
+                                                   class="btn btn-sm btn-outline-warning">
+                                                    <i class="fas fa-edit me-1"></i>Editar
+                                                </a>
+                                                <form th:action="@{/offers/{id}/delete(id=${offer.id})}" 
+                                                      method="post" 
+                                                      class="d-inline"
+                                                      th:onsubmit="return confirm('¿Estás seguro de que deseas eliminar esta oferta? Esta acción no se puede deshacer.');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                                        <i class="fas fa-trash me-1"></i>Eliminar
+                                                    </button>
+                                                </form>
+                                                <a th:href="@{/applications/received?offerId={id}(id=${offer.id})}" 
+                                                   class="btn btn-sm btn-outline-info">
+                                                    <i class="fas fa-users me-1"></i>Ver Candidaturas
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${totalPages > 1}" class="row mt-4">
+                        <div class="col-12">
+                            <nav aria-label="Paginación de ofertas">
+                                <ul class="pagination justify-content-center">
+                                    <!-- Previous -->
+                                    <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled' : ''">
+                                        <a class="page-link" 
+                                           th:href="@{/offers/my(page=${currentPage - 2})}"
+                                           th:if="${currentPage > 1}">
+                                            <i class="fas fa-chevron-left"></i> Anterior
+                                        </a>
+                                        <span class="page-link" th:if="${currentPage == 1}">
+                                            <i class="fas fa-chevron-left"></i> Anterior
+                                        </span>
+                                    </li>
+
+                                    <li th:each="pageNum : ${#numbers.sequence(1, totalPages)}" 
+                                        class="page-item"
+                                        th:classappend="${pageNum == currentPage} ? 'active' : ''">
+                                        <a class="page-link" 
+                                           th:href="@{/offers/my(page=${pageNum - 1})}"
+                                           th:text="${pageNum}">1</a>
+                                    </li>
+
+                                    <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled' : ''">
+                                        <a class="page-link" 
+                                           th:href="@{/offers/my(page=${currentPage})}"
+                                           th:if="${currentPage < totalPages}">
+                                            Siguiente <i class="fas fa-chevron-right"></i>
+                                        </a>
+                                        <span class="page-link" th:if="${currentPage == totalPages}">
+                                            Siguiente <i class="fas fa-chevron-right"></i>
+                                        </span>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{layout/simple}">
+<head>
+    <title>Verificación de Email Requerida - EmpleaConecta</title>
+</head>
+<body>
+<main layout:fragment="content">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm border-warning">
+                    <div class="card-header bg-warning text-dark">
+                        <h4 class="mb-0">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Verificación de Email Requerida
+                        </h4>
+                    </div>
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-envelope-circle-check fa-5x text-warning mb-4"></i>
+                            <h3 class="mb-3">Verifica tu correo electrónico</h3>
+                            <p class="lead text-muted">
+                                Para acceder a tu cuenta, necesitas verificar tu dirección de correo electrónico.
+                            </p>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-info-circle me-2"></i>¿Qué necesitas hacer?
+                            </h6>
+                            <ol class="mb-0 ps-3">
+                                <li>Revisa tu bandeja de entrada (y la carpeta de spam) del correo: <strong th:text="${userEmail}">usuario@email.com</strong></li>
+                                <li>Busca el email de verificación de EmpleaConecta</li>
+                                <li>Haz clic en el enlace de verificación dentro del email</li>
+                                <li>Una vez verificado, podrás acceder a tu cuenta</li>
+                            </ol>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-clock me-2"></i>Importante
+                            </h6>
+                            <p class="mb-0">
+                                El enlace de verificación expira en 24 horas. Si no recibiste el email o el enlace expiró, 
+                                puedes solicitar uno nuevo haciendo clic en el botón de abajo.
+                            </p>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <form th:action="@{/auth/resend-verification}" method="post" class="d-inline">
+                                <input type="hidden" name="email" th:value="${userEmail}">
+                                <button type="submit" class="btn btn-warning btn-lg w-100">
+                                    <i class="fas fa-paper-plane me-2"></i>Reenviar enlace de verificación
+                                </button>
+                            </form>
+                            <a th:href="@{/auth/logout}" class="btn btn-outline-secondary">
+                                <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                            </a>
+                        </div>
+
+                        <div class="mt-4 text-center">
+                            <small class="text-muted">
+                                ¿Ya verificaste tu correo? 
+                                <a th:href="@{/dashboard}" class="text-decoration-none">Intenta acceder nuevamente</a>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+

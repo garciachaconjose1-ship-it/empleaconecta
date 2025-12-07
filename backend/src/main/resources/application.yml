@@ -1,0 +1,90 @@
+spring:
+  application:
+    name: empleaconecta
+  
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-init-sql: SELECT 1
+  
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:none}
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+  
+  flyway:
+    enabled: ${SPRING_FLYWAY_ENABLED:true}
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: false  # Temporalmente deshabilitado para permitir arranque
+    # Después de reparar el checksum, volver a habilitar: validate-on-migrate: true
+  
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+  
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 200MB
+      max-request-size: 200MB
+  
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${SPRING_MAIL_USERNAME}
+    password: ${SPRING_MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+    default-encoding: UTF-8
+    from: ${SPRING_MAIL_FROM}
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# JWT Configuration
+# ⚠️ SEGURIDAD: En producción, estas variables DEBEN estar definidas como variables de entorno
+# Los valores por defecto son SOLO para desarrollo local
+# En producción, configurar: APP_JWT_SECRET y APP_REMEMBER_ME_KEY
+app:
+  base:
+    url: ${APP_BASE_URL:http://localhost:8080}
+  jwt:
+    # Variable de entorno: APP_JWT_SECRET (requerida en producción)
+    secret: ${APP_JWT_SECRET}
+    expiration-ms: ${APP_JWT_EXPIRATION_MS}
+  remember-me:
+    # Variable de entorno: APP_REMEMBER_ME_KEY (requerida en producción)
+    key: ${APP_REMEMBER_ME_KEY}
+  upload:
+    dir: uploads/cvs
+    video-dir: uploads/videos
+  media:
+    video:
+      max-size-mb: 200
+
+# Logging
+logging:
+  level:
+    com.empleaconecta: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG

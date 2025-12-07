@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Postulaciones Recibidas - EmpleaConecta</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="bg-light py-2">
+            <div class="container">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Postulaciones Recibidas</li>
+                </ol>
+            </div>
+        </nav>
+
+        <!-- Sección de postulaciones recibidas -->
+        <section class="py-5">
+            <div class="container">
+                <!-- Header -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h1 class="display-5 fw-bold mb-2">
+                            <i class="fas fa-users me-2 text-primary"></i>Postulaciones Recibidas
+                        </h1>
+                        <p class="text-muted">Gestiona y revisa las candidaturas recibidas para tus ofertas de trabajo</p>
+                    </div>
+                </div>
+
+                <!-- Mensajes de éxito/error -->
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Información de la oferta -->
+                <div th:if="${selectedOffer != null}" class="alert alert-info mb-4">
+                    <h5 class="alert-heading mb-3">
+                        <i class="fas fa-briefcase me-2"></i>
+                        Filtrado por: <span th:text="${selectedOffer.title}">Título de la oferta</span>
+                    </h5>
+                    <a th:href="@{/applications/received}" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-times me-2"></i>Ver Todas las Postulaciones
+                    </a>
+                </div>
+
+                <!-- Lista de postulaciones -->
+                <div th:if="${applications == null or #lists.isEmpty(applications)}" class="row">
+                    <div class="col-12">
+                        <div class="card shadow-sm">
+                            <div class="card-body text-center py-5">
+                                <i class="fas fa-inbox text-muted display-1 mb-3"></i>
+                                <h3 class="text-muted mb-3">No hay postulaciones aún</h3>
+                                <p class="text-muted mb-4" th:if="${selectedOffer == null}">
+                                    Aún no has recibido candidaturas para tus ofertas de trabajo.
+                                </p>
+                                <p class="text-muted mb-4" th:if="${selectedOffer != null}">
+                                    Aún no has recibido candidaturas para esta oferta.
+                                </p>
+                                <a href="/offers" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-eye me-2"></i>Ver Mis Ofertas
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${applications != null and !#lists.isEmpty(applications)}">
+                    <!-- Statistics -->
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body text-center">
+                                    <h3 class="mb-0" th:text="${totalAllApplications != null ? totalAllApplications : totalApplications}">0</h3>
+                                    <small>Total de Postulaciones</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-info text-white">
+                                <div class="card-body text-center">
+                                    <h3 class="mb-0" th:text="${#lists.size(applications)}">0</h3>
+                                    <small>En esta Página</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-success text-white">
+                                <div class="card-body text-center">
+                                    <a href="/offers" class="text-white text-decoration-none">
+                                        <h5 class="mb-0">
+                                            <i class="fas fa-briefcase me-2"></i>Ver Mis Ofertas
+                                        </h5>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div th:each="app : ${applications}" class="col-12 mb-4">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <!-- Status Badge -->
+                                            <div class="mb-3">
+                                                <span class="badge bg-primary" th:if="${app.status == 'APPLIED'}">
+                                                    <i class="fas fa-clock me-1"></i>Enviada
+                                                </span>
+                                                <span class="badge bg-info" th:if="${app.status == 'VIEWED'}">
+                                                    <i class="fas fa-eye me-1"></i>Vista
+                                                </span>
+                                                <span class="badge bg-warning" th:if="${app.status == 'REVIEWING'}">
+                                                    <i class="fas fa-search me-1"></i>En Revisión
+                                                </span>
+                                                <span class="badge bg-success" th:if="${app.status == 'ACCEPTED'}">
+                                                    <i class="fas fa-check-circle me-1"></i>Aceptada
+                                                </span>
+                                                <span class="badge bg-danger" th:if="${app.status == 'REJECTED'}">
+                                                    <i class="fas fa-times-circle me-1"></i>Rechazada
+                                                </span>
+                                                <span class="badge bg-secondary" th:if="${app.status == 'WITHDRAWN'}">
+                                                    <i class="fas fa-undo me-1"></i>Retirada
+                                                </span>
+                                            </div>
+
+                                            <!-- Información del candidato -->
+                                            <h4 class="card-title mb-3">
+                                                <i class="fas fa-user me-2 text-primary"></i>
+                                                <span th:text="${app.user.firstName + ' ' + app.user.lastName}">Nombre del Candidato</span>
+                                            </h4>
+
+                                            <!-- Detalles del candidato -->
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+                                                    <p class="mb-2 text-muted">
+                                                        <i class="fas fa-envelope text-primary me-2"></i>
+                                                        <strong>Email:</strong> 
+                                                        <a th:href="'mailto:' + ${app.user.email}" th:text="${app.user.email}">email@ejemplo.com</a>
+                                                    </p>
+                                                    <p class="mb-2 text-muted" th:if="${app.user.phone != null}">
+                                                        <i class="fas fa-phone text-primary me-2"></i>
+                                                        <strong>Teléfono:</strong> 
+                                                        <a th:href="'tel:' + ${app.user.phone}" th:text="${app.user.phone}">Teléfono</a>
+                                                    </p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <p class="mb-2 text-muted">
+                                                        <i class="fas fa-briefcase text-primary me-2"></i>
+                                                        <strong>Oferta:</strong> 
+                                                        <a th:href="@{/offers/{id}(id=${app.offer.id})}" 
+                                                           class="text-decoration-none"
+                                                           th:text="${app.offer.title}">Título de la oferta</a>
+                                                    </p>
+                                                    <p class="mb-2 text-muted">
+                                                        <i class="fas fa-calendar text-primary me-2"></i>
+                                                        <strong>Postulado:</strong> 
+                                                        <span th:text="${#temporals.format(app.appliedAt, 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <!-- Carta de presentación -->
+                                            <div class="mb-3" th:if="${app.coverLetter != null and !#strings.isEmpty(app.coverLetter)}">
+                                                <h6 class="text-muted mb-2">
+                                                    <i class="fas fa-file-alt me-2"></i>Carta de Presentación:
+                                                </h6>
+                                                <div class="p-3 bg-light rounded">
+                                                    <p class="mb-0 text-muted" th:text="${app.coverLetter}">Carta de presentación...</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 text-md-end">
+                                            <div class="d-grid gap-2 mb-3">
+                                                <a th:href="@{/offers/{id}(id=${app.offer.id})}" 
+                                                   class="btn btn-primary">
+                                                    <i class="fas fa-eye me-2"></i>Ver Oferta
+                                                </a>
+                                                <a th:href="@{/applications/candidate/{userId}/profile(userId=${app.user.id}, offerId=${offerId})}" 
+                                                   class="btn btn-outline-info">
+                                                    <i class="fas fa-user me-2"></i>Ver Perfil Candidato
+                                                </a>
+                                            </div>
+
+                                            <!-- CV Link -->
+                                            <div class="mb-3" th:if="${app.cvUrl != null and !#strings.isEmpty(app.cvUrl)}">
+                                                <a th:href="${app.cvUrl}" 
+                                                   target="_blank" 
+                                                   class="btn btn-success w-100">
+                                                    <i class="fas fa-file-pdf me-2"></i>Ver CV
+                                                </a>
+                                            </div>
+
+                                            <!-- Actualización del estado -->
+                                            <div class="card bg-light">
+                                                <div class="card-body">
+                                                    <h6 class="card-title mb-3">Cambiar Estado</h6>
+                                                    <form th:action="@{/applications/{id}/status(id=${app.id})}" 
+                                                          method="post" 
+                                                          class="mb-2">
+                                                        <select name="status" class="form-select form-select-sm mb-2">
+                                                            <option value="APPLIED" th:selected="${app.status == 'APPLIED'}">Enviada</option>
+                                                            <option value="VIEWED" th:selected="${app.status == 'VIEWED'}">Vista</option>
+                                                            <option value="REVIEWING" th:selected="${app.status == 'REVIEWING'}">En Revisión</option>
+                                                            <option value="ACCEPTED" th:selected="${app.status == 'ACCEPTED'}">Aceptada</option>
+                                                            <option value="REJECTED" th:selected="${app.status == 'REJECTED'}">Rechazada</option>
+                                                        </select>
+                                                        <button type="submit" class="btn btn-sm btn-primary w-100">
+                                                            <i class="fas fa-save me-2"></i>Actualizar
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Paginación -->
+                    <div th:if="${totalPages > 1}" class="d-flex justify-content-between align-items-center mt-4">
+                        <div class="text-muted small">
+                            Mostrando página <strong th:text="${currentPage}">1</strong> de <strong th:text="${totalPages}">1</strong>
+                            (<span th:text="${totalApplications}">0</span> postulaciones en total)
+                        </div>
+                        
+                        <nav aria-label="Paginación de postulaciones">
+                            <ul class="pagination mb-0">
+                                <!-- Previous button -->
+                                <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                                    <a class="page-link" 
+                                       th:if="${currentPage > 1}"
+                                       th:href="@{/applications/received(page=${currentPage - 2}, size=10, offerId=${offerId})}"
+                                       aria-label="Anterior">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </a>
+                                    <span class="page-link disabled" th:if="${currentPage == 1}" aria-label="Anterior">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </span>
+                                </li>
+                                
+                                <!-- Número de páginas -->
+                                <li th:each="pageNum : ${#numbers.sequence((currentPage - 2 < 1) ? 1 : (currentPage - 2), (currentPage + 2 > totalPages) ? totalPages : (currentPage + 2))}" 
+                                    class="page-item" 
+                                    th:classappend="${pageNum == currentPage} ? 'active'">
+                                    <a class="page-link" 
+                                       th:href="@{/applications/received(page=${pageNum - 1}, size=10, offerId=${offerId})}"
+                                       th:text="${pageNum}">1</a>
+                                </li>
+                                
+                                <!-- Botón siguiente -->
+                                <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                                    <a class="page-link" 
+                                       th:if="${currentPage < totalPages}"
+                                       th:href="@{/applications/received(page=${currentPage}, size=10, offerId=${offerId})}"
+                                       aria-label="Siguiente">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                    <span class="page-link disabled" th:if="${currentPage == totalPages}" aria-label="Siguiente">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </span>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
+

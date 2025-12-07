@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Básico - EmpleaConecta</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="fas fa-briefcase me-2"></i>
+                EmpleaConecta
+            </a>
+        </div>
+    </nav>
+    
+    <div class="container py-5">
+        <h1 class="mb-4">✅ Test Básico con Thymeleaf</h1>
+        
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle me-2"></i>
+            ¡Thymeleaf funcionando correctamente!
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Variables de Thymeleaf:</h5>
+                <ul>
+                    <li>Page Title: <span th:text="${pageTitle}">Sin título</span></li>
+                    <li>Test Offer ID: <span th:text="${testOffer?.id}">Sin oferta</span></li>
+                    <li>Test Offer Title: <span th:text="${testOffer?.title}">Sin título</span></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <h3>Test de estilos:</h3>
+            <p class="text-primary">Este texto debería ser azul (CSS custom funcionando)</p>
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <h5 class="card-title">Card con estilo personalizado</h5>
+                    <p class="card-text">Esta card tiene el estilo dashboard-card postulado.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer simple -->
+    <footer class="footer bg-dark text-light mt-5 py-4">
+        <div class="container text-center">
+            <p>&copy; 2024 EmpleaConecta. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="/js/main.js"></script>
+    
+    <script>
+        console.log('✅ JavaScript cargado correctamente');
+        console.log('✅ Thymeleaf procesando variables');
+    </script>
+</body>
+</html>
+

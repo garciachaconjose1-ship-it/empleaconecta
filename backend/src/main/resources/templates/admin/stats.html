@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Estadísticas del Sistema - EmpleaConecta</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div layout:fragment="content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="bg-light py-2">
+            <div class="container">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Estadísticas</li>
+                </ol>
+            </div>
+        </nav>
+
+        <section class="py-5">
+            <div class="container">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h1 class="display-5 fw-bold mb-0">
+                                <i class="fas fa-chart-bar me-2 text-primary"></i>Estadísticas del Sistema
+                            </h1>
+                            <div>
+                                <a href="/admin/stats/export?format=csv" class="btn btn-success me-2">
+                                    <i class="fas fa-download me-2"></i>Exportar CSV
+                                </a>
+                                <a href="/dashboard" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Volver al Dashboard
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card shadow-sm border-primary">
+                            <div class="card-body text-center">
+                                <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                                <h3 class="mb-0" th:text="${totalUsers}">0</h3>
+                                <p class="text-muted mb-0">Total Usuarios</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card shadow-sm border-info">
+                            <div class="card-body text-center">
+                                <i class="fas fa-briefcase fa-3x text-info mb-3"></i>
+                                <h3 class="mb-0" th:text="${totalOffers}">0</h3>
+                                <p class="text-muted mb-0">Total Ofertas</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card shadow-sm border-warning">
+                            <div class="card-body text-center">
+                                <i class="fas fa-file-alt fa-3x text-warning mb-3"></i>
+                                <h3 class="mb-0" th:text="${totalApplications}">0</h3>
+                                <p class="text-muted mb-0">Total Postulaciones</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card shadow-sm border-success">
+                            <div class="card-body text-center">
+                                <i class="fas fa-handshake fa-3x text-success mb-3"></i>
+                                <h3 class="mb-0" th:text="${totalHires}">0</h3>
+                                <p class="text-muted mb-0">Contrataciones</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estadísticas de usuarios -->
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-4">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="fas fa-users me-2"></i>Estadísticas de Usuarios</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <h4 class="text-primary mb-0" th:text="${totalCandidates}">0</h4>
+                                            <small class="text-muted">Candidatos</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <h4 class="text-warning mb-0" th:text="${totalCompanies}">0</h4>
+                                            <small class="text-muted">Empresas</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <h4 class="text-danger mb-0" th:text="${totalAdmins}">0</h4>
+                                            <small class="text-muted">Administradores</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <h4 class="text-success mb-0" th:text="${enabledUsers}">0</h4>
+                                            <small class="text-muted">Habilitados</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0"><i class="fas fa-briefcase me-2"></i>Estadísticas de Ofertas</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <h4 class="text-success mb-0" th:text="${publishedOffers}">0</h4>
+                                            <small class="text-muted">Publicadas</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <h4 class="text-primary mb-0" th:text="${activeOffers}">0</h4>
+                                            <small class="text-muted">Activas</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <h4 class="text-secondary mb-0" th:text="${draftOffers}">0</h4>
+                                            <small class="text-muted">Borradores</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <h4 class="text-dark mb-0" th:text="${closedOffers}">0</h4>
+                                            <small class="text-muted">Cerradas</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-4">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="fas fa-users me-2"></i>Usuarios por Rol</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="usersByRoleChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0"><i class="fas fa-briefcase me-2"></i>Ofertas por Estado</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="offersByStatusChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estadísticas de postulaciones -->
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-4">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-warning text-dark">
+                                <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i>Estadísticas de Postulaciones</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="applicationsChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0"><i class="fas fa-handshake me-2"></i>Contrataciones</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-12 mb-3">
+                                        <div class="text-center p-4 bg-light rounded">
+                                            <h2 class="text-success mb-0" th:text="${totalHires}">0</h2>
+                                            <p class="text-muted mb-0">Total de Contrataciones</p>
+                                            <small class="text-muted">(Aceptadas + Contratadas)</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <h4 class="text-info mb-0" th:text="${acceptedApplications}">0</h4>
+                                            <small class="text-muted">Aceptadas</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <h4 class="text-success mb-0" th:text="${hiredApplications}">0</h4>
+                                            <small class="text-muted">Contratadas</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actividades recientes -->
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-3">
+                        <div class="card shadow-sm border-primary">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0"><i class="fas fa-calendar-day me-2"></i>Hoy</h6>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-2">
+                                        <i class="fas fa-user-plus text-primary me-2"></i>
+                                        <strong th:text="${newUsersToday}">0</strong> nuevos usuarios
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-briefcase text-info me-2"></i>
+                                        <strong th:text="${newOffersToday}">0</strong> nuevas ofertas
+                                    </li>
+                                    <li>
+                                        <i class="fas fa-file-alt text-warning me-2"></i>
+                                        <strong th:text="${newApplicationsToday}">0</strong> nuevas postulaciones
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card shadow-sm border-info">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0"><i class="fas fa-calendar-week me-2"></i>Esta Semana</h6>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-2">
+                                        <i class="fas fa-user-plus text-primary me-2"></i>
+                                        <strong th:text="${newUsersThisWeek}">0</strong> nuevos usuarios
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-briefcase text-info me-2"></i>
+                                        <strong th:text="${newOffersThisWeek}">0</strong> nuevas ofertas
+                                    </li>
+                                    <li>
+                                        <i class="fas fa-file-alt text-warning me-2"></i>
+                                        <strong th:text="${newApplicationsThisWeek}">0</strong> nuevas postulaciones
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card shadow-sm border-success">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Este Mes</h6>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-2">
+                                        <i class="fas fa-user-plus text-primary me-2"></i>
+                                        <strong th:text="${newUsersThisMonth}">0</strong> nuevos usuarios
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-briefcase text-info me-2"></i>
+                                        <strong th:text="${newOffersThisMonth}">0</strong> nuevas ofertas
+                                    </li>
+                                    <li>
+                                        <i class="fas fa-file-alt text-warning me-2"></i>
+                                        <strong th:text="${newApplicationsThisMonth}">0</strong> nuevas postulaciones
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+			// Inicializa los gráficos del dashboard cuando el DOM está listo
+            document.addEventListener('DOMContentLoaded', function() {
+				// -----------------------------
+				// Gráfico de Usuarios por Rol
+				// -----------------------------
+                const usersCtx = document.getElementById('usersByRoleChart');
+                if (usersCtx) {
+					// Gráfico de barras que muestra el número de usuarios por tipo de rol
+                    new Chart(usersCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Candidatos', 'Empresas', 'Administradores'],
+                            datasets: [{
+                                label: 'Cantidad',
+                                data: [
+                                    /*[[${totalCandidates}]]*/ 0,
+                                    /*[[${totalCompanies}]]*/ 0,
+                                    /*[[${totalAdmins}]]*/ 0
+                                ],
+                                backgroundColor: [
+                                    '#0d6efd',
+                                    '#ffc107',
+                                    '#dc3545'
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true
+                                }
+                            }
+                        }
+                    });
+                }
+
+				// --------------------------------
+				// Gráfico de Ofertas por Estado
+				// --------------------------------
+                const offersCtx = document.getElementById('offersByStatusChart');
+                if (offersCtx) {
+                    new Chart(offersCtx, {
+                        type: 'pie',
+                        data: {
+                            labels: ['Publicadas', 'Borradores', 'Cerradas'],
+                            datasets: [{
+                                data: [
+                                    /*[[${publishedOffers}]]*/ 0,
+                                    /*[[${draftOffers}]]*/ 0,
+                                    /*[[${closedOffers}]]*/ 0
+                                ],
+                                backgroundColor: [
+                                    '#198754',
+                                    '#6c757d',
+                                    '#212529'
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }
+                        }
+                    });
+                }
+
+				// --------------------------------
+				// Gráfico de Postulaciones
+				// --------------------------------
+                const applicationsCtx = document.getElementById('applicationsChart');
+                if (applicationsCtx) {
+                    new Chart(applicationsCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Postuladas', 'Revisadas', 'Aceptadas', 'Rechazadas', 'Contratadas'],
+                            datasets: [{
+                                data: [
+                                    /*[[${appliedApplications}]]*/ 0,
+                                    /*[[${reviewedApplications}]]*/ 0,
+                                    /*[[${acceptedApplications}]]*/ 0,
+                                    /*[[${rejectedApplications}]]*/ 0,
+                                    /*[[${hiredApplications}]]*/ 0
+                                ],
+                                backgroundColor: [
+                                    '#0d6efd',
+                                    '#ffc107',
+                                    '#198754',
+                                    '#dc3545',
+                                    '#20c997'
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+            /*]]>*/
+        </script>
+    </div>
+</body>
+</html>
+

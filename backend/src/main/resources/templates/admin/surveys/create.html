@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6" layout:decorate="~{layout/base}">
+
+<head>
+	<title>Crear Cuestionario - EmpleaConecta</title>
+	<link rel="stylesheet" th:href="@{/css/admin-surveys.css}">
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<!-- Breadcrumb -->
+		<nav aria-label="breadcrumb" class="bg-light py-2">
+			<div class="container">
+				<ol class="breadcrumb mb-0">
+					<li class="breadcrumb-item"><a href="/">Inicio</a></li>
+					<li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+					<li class="breadcrumb-item"><a href="/admin/surveys">Cuestionarios</a></li>
+					<li class="breadcrumb-item active">Crear</li>
+				</ol>
+			</div>
+		</nav>
+
+		<section class="py-5">
+			<div class="container">
+				<div class="row mb-4">
+					<div class="col-12">
+						<div class="d-flex justify-content-between align-items-center">
+							<h1 class="display-5 fw-bold mb-0">
+								<i class="fas fa-plus-circle me-2 text-primary"></i>Crear Cuestionario
+							</h1>
+							<a th:href="@{/admin/surveys}" class="btn btn-secondary">
+								<i class="fas fa-arrow-left me-2"></i>Volver
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<!-- Mensaje de error -->
+				<div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+					<i class="fas fa-exclamation-circle me-2"></i>
+					<span th:text="${error}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+
+				<!-- Crear formulario -->
+				<form th:action="@{/admin/surveys/create}" method="post" th:object="${surveyRequest}" id="surveyForm">
+					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+					<div class="card shadow-sm mb-4">
+						<div class="card-header bg-primary text-white">
+							<h5 class="mb-0">Información General</h5>
+						</div>
+						<div class="card-body">
+							<div class="mb-3">
+								<label for="title" class="form-label">Título del Cuestionario *</label>
+								<input type="text" class="form-control" id="title" name="title" th:field="*{title}"
+									placeholder="Ej: Encuesta de Satisfacción 2025" required>
+							</div>
+							<div class="mb-3">
+								<label for="description" class="form-label">Descripción</label>
+								<textarea class="form-control" id="description" name="description"
+									th:field="*{description}" rows="3"
+									placeholder="Descripción opcional del cuestionario..."></textarea>
+							</div>
+							<div class="mb-3">
+								<label for="targetType" class="form-label">Dirigido a *</label>
+								<select class="form-select" id="targetType" name="targetType" th:field="*{targetType}"
+									required>
+									<option value="">Selecciona...</option>
+									<option value="CANDIDATE">Candidatos</option>
+									<option value="COMPANY">Empresas</option>
+									<option value="ALL">Todos</option>
+								</select>
+							</div>
+						</div>
+					</div>
+
+					<!-- Sección de preguntas -->
+					<div class="card shadow-sm mb-4">
+						<div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+							<h5 class="mb-0">Preguntas</h5>
+							<button type="button" class="btn btn-light btn-sm" onclick="addQuestion()">
+								<i class="fas fa-plus me-1"></i>Agregar Pregunta
+							</button>
+						</div>
+						<div class="card-body" id="questionsContainer">
+							<!-- Las preguntas se agregarán dinámicamente aquí -->
+						</div>
+					</div>
+
+					<div class="d-grid gap-2">
+						<button type="submit" class="btn btn-primary btn-lg">
+							<i class="fas fa-save me-2"></i>Crear Cuestionario
+						</button>
+						<a th:href="@{/admin/surveys}" class="btn btn-outline-secondary">
+							<i class="fas fa-times me-2"></i>Cancelar
+						</a>
+					</div>
+				</form>
+			</div>
+		</section>
+
+		<script th:src="@{/js/admin-surveys-create.js}"></script>
+
+	</div>
+</body>
+
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Contacto - EmpleaConecta</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <section class="py-5">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-md-8 col-lg-7">
+                        <div class="text-center mb-5">
+                            <h1 class="display-5 fw-bold mb-3">
+                                <i class="fas fa-envelope me-2 text-primary"></i>Contáctanos
+                            </h1>
+                            <p class="lead text-muted">
+                                ¿Tienes alguna pregunta o sugerencia? Estamos aquí para ayudarte.
+                                Completa el formulario y nos pondremos en contacto contigo lo antes posible.
+                            </p>
+                        </div>
+
+                        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <span th:text="${success}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+
+                        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <span th:text="${error}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-paper-plane me-2"></i>Formulario de Contacto
+                                </h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <form th:action="@{/contact}" method="post" th:object="${contactFormRequest}">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    
+                                    <div class="mb-3">
+                                        <label for="name" class="form-label">
+                                            <i class="fas fa-user me-2"></i>Nombre Completo *
+                                        </label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="name" 
+                                               name="name"
+                                               th:field="*{name}"
+                                               placeholder="Tu nombre completo"
+                                               required>
+                                        <div th:if="${#fields.hasErrors('name')}" class="text-danger small mt-1">
+                                            <span th:errors="*{name}">Error</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label">
+                                            <i class="fas fa-envelope me-2"></i>Correo Electrónico *
+                                        </label>
+                                        <input type="email" 
+                                               class="form-control" 
+                                               id="email" 
+                                               name="email"
+                                               th:field="*{email}"
+                                               placeholder="tu@email.com"
+                                               required>
+                                        <div th:if="${#fields.hasErrors('email')}" class="text-danger small mt-1">
+                                            <span th:errors="*{email}">Error</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">
+                                            <i class="fas fa-tag me-2"></i>Tipo de Consulta *
+                                        </label>
+                                        <div class="row">
+                                            <div class="col-md-4 mb-2">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" 
+                                                           type="radio" 
+                                                           name="type" 
+                                                           id="typeCandidate" 
+                                                           value="CANDIDATE"
+                                                           th:field="*{type}"
+                                                           th:checked="${contactFormRequest?.type == 'CANDIDATE' or contactFormRequest?.type == null}">
+                                                    <label class="form-check-label" for="typeCandidate">
+                                                        <i class="fas fa-user me-1"></i>Candidato
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 mb-2">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" 
+                                                           type="radio" 
+                                                           name="type" 
+                                                           id="typeCompany" 
+                                                           value="COMPANY"
+                                                           th:field="*{type}">
+                                                    <label class="form-check-label" for="typeCompany">
+                                                        <i class="fas fa-building me-1"></i>Empresa
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 mb-2">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" 
+                                                           type="radio" 
+                                                           name="type" 
+                                                           id="typeAnonymous" 
+                                                           value="ANONYMOUS"
+                                                           th:field="*{type}">
+                                                    <label class="form-check-label" for="typeAnonymous">
+                                                        <i class="fas fa-question-circle me-1"></i>Anónimo
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div th:if="${#fields.hasErrors('type')}" class="text-danger small mt-1">
+                                            <span th:errors="*{type}">Error</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="subject" class="form-label">
+                                            <i class="fas fa-heading me-2"></i>Asunto *
+                                        </label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="subject" 
+                                               name="subject"
+                                               th:field="*{subject}"
+                                               placeholder="Resumen de tu consulta"
+                                               maxlength="200"
+                                               required>
+                                        <div th:if="${#fields.hasErrors('subject')}" class="text-danger small mt-1">
+                                            <span th:errors="*{subject}">Error</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label for="message" class="form-label">
+                                            <i class="fas fa-comment-alt me-2"></i>Mensaje *
+                                        </label>
+                                        <textarea class="form-control" 
+                                                  id="message" 
+                                                  name="message"
+                                                  th:field="*{message}"
+                                                  rows="6" 
+                                                  placeholder="Escribe tu mensaje aquí..."
+                                                  maxlength="5000"
+                                                  required></textarea>
+                                        <div class="form-text">
+                                            Mínimo 10 caracteres. Máximo 5000 caracteres.
+                                        </div>
+                                        <div th:if="${#fields.hasErrors('message')}" class="text-danger small mt-1">
+                                            <span th:errors="*{message}">Error</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary btn-lg">
+                                            <i class="fas fa-paper-plane me-2"></i>Enviar Mensaje
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-md-4 mb-3">
+                                <div class="card border-0 bg-light h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-envelope fa-2x text-primary mb-3"></i>
+                                        <h6>Email</h6>
+                                        <p class="text-muted mb-0 small">contacto@empleaconecta.com</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card border-0 bg-light h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-phone fa-2x text-primary mb-3"></i>
+                                        <h6>Teléfono</h6>
+                                        <p class="text-muted mb-0 small">+34 900 123 456</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card border-0 bg-light h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-clock fa-2x text-primary mb-3"></i>
+                                        <h6>Horario</h6>
+                                        <p class="text-muted mb-0 small">Lun - Vie: 9:00 - 18:00</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
+

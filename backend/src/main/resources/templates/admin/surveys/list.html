@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Cuestionarios de Satisfacción - EmpleaConecta</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="bg-light py-2">
+            <div class="container">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Cuestionarios de Satisfacción</li>
+                </ol>
+            </div>
+        </nav>
+
+        <section class="py-5">
+            <div class="container">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                            <h1 class="display-5 fw-bold mb-0">
+                                <i class="fas fa-clipboard-check me-2 text-primary"></i>Cuestionarios de Satisfacción
+                            </h1>
+                            <a th:href="@{/admin/surveys/create}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Crear Cuestionario
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mensaje de éxito/error -->
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list me-2"></i>Cuestionarios
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div th:if="${surveys == null or #lists.isEmpty(surveys)}" class="text-center py-5">
+                            <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No hay cuestionarios creados</p>
+                            <a th:href="@{/admin/surveys/create}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Crear Primer Cuestionario
+                            </a>
+                        </div>
+                        <div th:if="${surveys != null and !#lists.isEmpty(surveys)}" class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Título</th>
+                                        <th>Tipo</th>
+                                        <th>Estado</th>
+                                        <th>Respuestas</th>
+                                        <th>Invitaciones</th>
+                                        <th>Fecha Creación</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="survey : ${surveys}">
+                                        <td>
+                                            <strong th:text="${survey.title}">Título</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge" 
+                                                  th:classappend="${survey.targetType == 'CANDIDATE'} ? 'bg-info' : 
+                                                                  (${survey.targetType == 'COMPANY'} ? 'bg-warning text-dark' : 'bg-secondary')"
+                                                  th:text="${survey.targetType == 'CANDIDATE'} ? 'Candidatos' : 
+                                                           (${survey.targetType == 'COMPANY'} ? 'Empresas' : 'Todos')">
+                                                Tipo
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge" 
+                                                  th:classappend="${survey.active} ? 'bg-success' : 'bg-secondary'"
+                                                  th:text="${survey.active} ? 'Activo' : 'Inactivo'">
+                                                Estado
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary" th:text="${surveyResponseCounts != null ? surveyResponseCounts[survey.id] : 0}">0</span>
+                                        </td>
+                                        <td>
+                                            <form th:action="@{/admin/surveys/{id}/send-invitations(id=${survey.id})}"
+                                                  method="post" class="d-flex flex-column gap-1">
+                                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-paper-plane me-1"></i>Enviar
+                                                </button>
+                                                <small class="text-muted">
+                                                    Solo se notificará a quienes no han respondido.
+                                                </small>
+                                            </form>
+                                        </td>
+                                        <td>
+                                            <small th:text="${#temporals.format(survey.createdAt, 'dd/MM/yyyy')}">Fecha</small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a th:href="@{/admin/surveys/{id}(id=${survey.id})}" 
+                                                   class="btn btn-sm btn-info" title="Ver">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a th:href="@{/admin/surveys/{id}/results(id=${survey.id})}" 
+                                                   class="btn btn-sm btn-success" title="Resultados">
+                                                    <i class="fas fa-chart-bar"></i>
+                                                </a>
+                                                <form th:action="@{/admin/surveys/{id}/toggle-status(id=${survey.id})}" 
+                                                      method="post" 
+                                                      class="d-inline">
+                                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                                    <button type="submit" 
+                                                            class="btn btn-sm" 
+                                                            th:classappend="${survey.active} ? 'btn-warning' : 'btn-success'"
+                                                            th:title="${survey.active} ? 'Desactivar' : 'Activar'">
+                                                        <i th:classappend="${survey.active} ? 'fas fa-toggle-on' : 'fas fa-toggle-off'"></i>
+                                                    </button>
+                                                </form>
+                                                <form th:action="@{/admin/surveys/{id}/delete(id=${survey.id})}" 
+                                                      method="post" 
+                                                      class="d-inline"
+                                                      onsubmit="return confirm('¿Estás seguro de que deseas eliminar este cuestionario? Esta acción no se puede deshacer.');">
+                                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                                    <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
+

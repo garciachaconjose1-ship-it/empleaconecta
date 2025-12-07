@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Dashboard - EmpleaConecta</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="py-5">
+        <div class="container">
+            <!-- Email Verification Alert - Shown if email is not verified -->
+            <div class="row mb-4" th:if="${emailNotVerified}">
+                <div class="col-12">
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert" data-no-swal="true">
+                        <h4 class="alert-heading mb-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Verifica tu correo electrónico
+                        </h4>
+                        <p class="mb-2">
+                            <strong>¡Atención!</strong> Tu correo electrónico aún no ha sido verificado. 
+                            Por favor, verifica tu correo para acceder a todas las funcionalidades de EmpleaConecta.
+                        </p>
+                        <p class="mb-3">
+                            <i class="fas fa-envelope me-2"></i>
+                            <strong>Correo:</strong> <span th:text="${userEmail}">usuario@email.com</span>
+                        </p>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <form th:action="@{/auth/resend-verification}" method="post" class="d-inline">
+                                <input type="hidden" name="email" th:value="${userEmail}">
+                                <button type="submit" class="btn btn-warning btn-sm">
+                                    <i class="fas fa-paper-plane me-2"></i>Reenviar enlace de verificación
+                                </button>
+                            </form>
+                            <a th:href="@{/auth/resend-verification}" class="btn btn-outline-warning btn-sm">
+                                <i class="fas fa-info-circle me-2"></i>Más información
+                            </a>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4" th:if="${message}">
+                <div class="col-12">
+                    <div class="alert alert-success alert-dismissible fade show welcome-alert" role="alert" data-no-swal="true">
+                        <h4 class="alert-heading mb-3">
+                            <i class="fas fa-hand-sparkles me-2"></i>
+                            <span th:text="${message}">¡Bienvenido a EmpleaConecta!</span>
+                        </h4>
+                        <p class="mb-2">
+                            <strong th:text="${user.firstName + ' ' + user.lastName}">Usuario</strong>, 
+                            estamos encantados de tenerte de vuelta. 
+                            <span th:if="${userRole == 'CANDIDATE'}">Explora nuevas oportunidades y encuentra tu trabajo ideal.</span>
+                            <span th:if="${userRole == 'COMPANY'}">Gestiona tus ofertas y conecta con el mejor talento.</span>
+                            <span th:if="${userRole == 'ADMIN'}">Administra el sistema y mantén todo funcionando perfectamente.</span>
+                        </p>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4" th:if="${isAuthenticated}">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h5 class="mb-2">
+                                        <i class="fas fa-user-circle me-2 text-primary"></i>
+                                        <span th:text="${user.firstName + ' ' + user.lastName}">Usuario</span>
+                                    </h5>
+                                    <p class="text-muted mb-2">
+                                        <i class="fas fa-envelope me-2"></i>
+                                        <span th:text="${user.email}">usuario@email.com</span>
+                                        <!-- Badge de verificación de email -->
+                                        <span th:if="${user.emailVerified != null and user.emailVerified}" 
+                                              class="badge bg-success ms-2" title="Correo verificado">
+                                            <i class="fas fa-check-circle me-1"></i>Verificado
+                                        </span>
+                                        <span th:if="${user.emailVerified == null or !user.emailVerified}" 
+                                              class="badge bg-warning text-dark ms-2" title="Correo no verificado">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>No verificado
+                                        </span>
+                                    </p>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <span class="badge bg-primary" th:if="${userRole == 'CANDIDATE'}">
+                                            <i class="fas fa-user me-1"></i>Candidato
+                                        </span>
+                                        <span class="badge bg-warning text-dark" th:if="${userRole == 'COMPANY'}">
+                                            <i class="fas fa-building me-1"></i>Empresa
+                                        </span>
+                                        <span class="badge bg-danger" th:if="${userRole == 'ADMIN'}">
+                                            <i class="fas fa-shield-alt me-1"></i>Administrador
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-md-end">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        Miembro desde: <span th:text="${#temporals.format(user.createdAt, 'dd/MM/yyyy')}">Fecha</span>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Candidate Dashboard -->
+                <div class="col-12" sec:authorize="hasRole('CANDIDATE')">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h4 class="mb-0">
+                                <i class="fas fa-user me-2"></i>Panel de Candidato
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <i class="fas fa-search fa-3x text-primary mb-3"></i>
+                                            <h6 class="card-title">Buscar Ofertas</h6>
+                                            <p class="card-text">Explora nuevas oportunidades de empleo.</p>
+                                            <a href="/offers" class="btn btn-primary">
+                                                <i class="fas fa-search me-2"></i>Buscar Ofertas
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <i class="fas fa-file-alt fa-3x text-info mb-3"></i>
+                                            <h6 class="card-title">Mis Postulaciones</h6>
+                                            <p class="card-text">Revisa el estado de tus candidaturas.</p>
+                                            <a href="/applications/my" class="btn btn-info">
+                                                <i class="fas fa-file-alt me-2"></i>Ver Postulaciones
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <i class="fas fa-user-circle fa-3x text-primary mb-3"></i>
+                                            <h6 class="card-title">Mi Perfil</h6>
+                                            <p class="card-text">Gestiona tu perfil de candidato.</p>
+                                            <a href="/profile/candidate" class="btn btn-primary">
+                                                <i class="fas fa-user-circle me-2"></i>Ver Perfil
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12" sec:authorize="hasRole('COMPANY')">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-warning text-dark">
+                            <h4 class="mb-0">
+                                <i class="fas fa-building me-2"></i>Panel de Empresa
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <i class="fas fa-building fa-3x text-primary mb-3"></i>
+                                            <h6 class="card-title">Mi Empresa</h6>
+                                            <p class="card-text">Registra o gestiona tu empresa.</p>
+                                            <div class="d-grid gap-2">
+                                                <a href="/companies/create" class="btn btn-primary">
+                                                    <i class="fas fa-plus me-2"></i>Registrar Empresa
+                                                </a>
+                                                <a href="/companies/my" class="btn btn-outline-primary">
+                                                    <i class="fas fa-list me-2"></i>Ver Mis Empresas
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <i class="fas fa-plus fa-3x text-success mb-3"></i>
+                                            <h6 class="card-title">Crear Oferta</h6>
+                                            <p class="card-text">Publica una nueva oferta de empleo.</p>
+                                            <a href="/offers/create" class="btn btn-success">
+                                                <i class="fas fa-plus me-2"></i>Nueva Oferta
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <i class="fas fa-list fa-3x text-warning mb-3"></i>
+                                            <h6 class="card-title">Mis Ofertas</h6>
+                                            <p class="card-text">Gestiona tus ofertas publicadas.</p>
+                                            <div class="d-grid gap-2">
+                                                <a href="/offers" class="btn btn-warning">
+                                                    <i class="fas fa-list me-2"></i>Ver Ofertas
+                                                </a>
+                                                <a href="/offers/create" class="btn btn-success">
+                                                    <i class="fas fa-plus me-2"></i>Crear Oferta
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <i class="fas fa-users fa-3x text-info mb-3"></i>
+                                            <h6 class="card-title">Postulaciones Recibidas</h6>
+                                            <p class="card-text">Revisa las candidaturas recibidas.</p>
+                                            <a href="/applications/received" class="btn btn-info">
+                                                <i class="fas fa-users me-2"></i>Ver Postulaciones
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12" sec:authorize="hasRole('ADMIN')">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-danger text-white">
+                            <h4 class="mb-0">
+                                <i class="fas fa-cog me-2"></i>Panel de Administrador
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                                            <h6 class="card-title">Usuarios</h6>
+                                            <p class="card-text">Gestiona usuarios del sistema.</p>
+                                            <a href="/admin/users" class="btn btn-primary">Gestionar</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <i class="fas fa-briefcase fa-3x text-info mb-3"></i>
+                                            <h6 class="card-title">Ofertas</h6>
+                                            <p class="card-text">Modera ofertas de empleo.</p>
+                                            <a href="/admin/offers" class="btn btn-info">Moderar</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <i class="fas fa-chart-bar fa-3x text-success mb-3"></i>
+                                            <h6 class="card-title">Estadísticas</h6>
+                                            <p class="card-text">Ver métricas del sistema.</p>
+                                            <a href="/admin/stats" class="btn btn-success">Ver Stats</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <i class="fas fa-envelope fa-3x text-primary mb-3"></i>
+                                            <h6 class="card-title">Formularios de Contacto</h6>
+                                            <p class="card-text">Gestiona consultas de usuarios.</p>
+                                            <a href="/admin/contact-forms" class="btn btn-primary">Gestionar</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <i class="fas fa-clipboard-check fa-3x text-success mb-3"></i>
+                                            <h6 class="card-title">Cuestionarios</h6>
+                                            <p class="card-text">Gestiona cuestionarios de satisfacción.</p>
+                                            <a href="/admin/surveys" class="btn btn-success">Gestionar</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <i class="fas fa-cogs fa-3x text-warning mb-3"></i>
+                                            <h6 class="card-title">Configuración</h6>
+                                            <p class="card-text">Ajustes del sistema.</p>
+                                            <a href="/admin/config" class="btn btn-warning">Configurar</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

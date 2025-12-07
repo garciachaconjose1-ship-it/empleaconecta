@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Registrar Empresa - EmpleaConecta</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <section class="py-5">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-8 mx-auto">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-primary text-white">
+                                <h4 class="mb-0">
+                                    <i class="fas fa-building me-2"></i>Registrar Mi Empresa
+                                </h4>
+                            </div>
+                            <div class="card-body">
+                                <div th:if="${error}" class="alert alert-danger">
+                                    <i class="fas fa-exclamation-circle me-2"></i>
+                                    <span th:text="${error}"></span>
+                                </div>
+
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Registra tu empresa para poder publicar ofertas de trabajo.
+                                </div>
+
+                                <form th:action="@{/companies/create}" method="post" th:object="${company}">
+                                    <!-- Nombre de la Empresa -->
+                                    <div class="mb-3">
+                                        <label for="name" class="form-label">Nombre de la Empresa *</label>
+                                        <input type="text" class="form-control" id="name" name="name" 
+                                               th:field="*{name}" placeholder="Ej: Tech Solutions S.L." required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="description" class="form-label">Descripción</label>
+                                        <textarea class="form-control" id="description" name="description" 
+                                                  th:field="*{description}" rows="4" 
+                                                  placeholder="Breve descripción de tu empresa, misión, valores..."></textarea>
+                                    </div>
+
+                                  
+                                    <div class="mb-3">
+                                        <label for="website" class="form-label">Sitio Web</label>
+                                        <input type="url" class="form-control" id="website" name="website" 
+                                               th:field="*{website}" placeholder="https://www.ejemplo.com">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="industry" class="form-label">Industria</label>
+                                        <select class="form-select" id="industry" name="industry" th:field="*{industry}">
+                                            <option value="">Selecciona una industria</option>
+                                            <option value="Tecnología">Tecnología</option>
+                                            <option value="Salud">Salud</option>
+                                            <option value="Educación">Educación</option>
+                                            <option value="Finanzas">Finanzas</option>
+                                            <option value="Retail">Retail</option>
+                                            <option value="Manufactura">Manufactura</option>
+                                            <option value="Consultoría">Consultoría</option>
+                                            <option value="Marketing">Marketing</option>
+                                            <option value="Diseño">Diseño</option>
+                                            <option value="Otro">Otro</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="companySize" class="form-label">Tamaño de la Empresa</label>
+                                        <select class="form-select" id="companySize" name="companySize" th:field="*{companySize}">
+                                            <option value="">Selecciona</option>
+                                            <option value="1-10">1-10 empleados</option>
+                                            <option value="11-50">11-50 empleados</option>
+                                            <option value="51-200">51-200 empleados</option>
+                                            <option value="201-500">201-500 empleados</option>
+                                            <option value="501-1000">501-1000 empleados</option>
+                                            <option value="1000+">Más de 1000 empleados</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="location" class="form-label">Ubicación</label>
+                                        <input type="text" class="form-control" id="location" name="location" 
+                                               th:field="*{location}" placeholder="Ej: Madrid, España">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="logoUrl" class="form-label">URL del Logo</label>
+                                        <input type="url" class="form-control" id="logoUrl" name="logoUrl" 
+                                               th:field="*{logoUrl}" placeholder="https://www.ejemplo.com/logo.png">
+                                        <small class="form-text text-muted">URL de la imagen del logo de tu empresa</small>
+                                    </div>
+
+                                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                        <a href="/dashboard" class="btn btn-secondary me-md-2">
+                                            <i class="fas fa-times me-2"></i>Cancelar
+                                        </a>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-2"></i>Registrar Empresa
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
+

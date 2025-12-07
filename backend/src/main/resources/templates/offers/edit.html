@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6" layout:decorate="~{layout/base}">
+
+<head>
+	<title>Editar Oferta - EmpleaConecta</title>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<section class="py-5">
+			<div class="container">
+				<div class="row">
+					<div class="col-lg-10 mx-auto">
+						<div class="card shadow-sm">
+							<div class="card-header bg-warning text-dark">
+								<h4 class="mb-0">
+									<i class="fas fa-edit me-2"></i>Editar Oferta de Trabajo
+								</h4>
+							</div>
+							<div class="card-body">
+								<div th:if="${error}" class="alert alert-danger">
+									<i class="fas fa-exclamation-circle me-2"></i>
+									<span th:text="${error}"></span>
+								</div>
+
+								<form th:action="@{/offers/{id}/edit(id=${offerId})}" method="post"
+									th:object="${offerRequest}" id="offerForm" novalidate>
+									<!-- Empresa -->
+									<div class="mb-3">
+										<label for="companyId" class="form-label">Empresa *</label>
+										<select class="form-select" id="companyId" name="companyId"
+											th:field="*{companyId}" required>
+											<option value="">Selecciona una empresa</option>
+											<option th:each="company : ${companies}" th:value="${company.id}"
+												th:text="${company.name}">
+											</option>
+										</select>
+									</div>
+
+									<!-- Título -->
+									<div class="mb-3">
+										<label for="title" class="form-label">Título de la Oferta *</label>
+										<input type="text" class="form-control" id="title" name="title"
+											th:field="*{title}" placeholder="Ej: Desarrollador Java Senior" required>
+									</div>
+
+									<!-- Descripción -->
+									<div class="mb-3">
+										<label for="description" class="form-label">Descripción *</label>
+										<textarea class="form-control" id="description" name="description"
+											th:field="*{description}" rows="5" required></textarea>
+									</div>
+
+									<!-- Requisitos -->
+									<div class="mb-3">
+										<label for="requirements" class="form-label">Requisitos</label>
+										<textarea class="form-control" id="requirements" name="requirements"
+											th:field="*{requirements}" rows="4"></textarea>
+									</div>
+
+									<!-- Responsabilidades -->
+									<div class="mb-3">
+										<label for="responsibilities" class="form-label">Responsabilidades</label>
+										<textarea class="form-control" id="responsibilities" name="responsibilities"
+											th:field="*{responsibilities}" rows="4"></textarea>
+									</div>
+
+									<!-- Beneficios -->
+									<div class="mb-3">
+										<label for="benefits" class="form-label">Beneficios</label>
+										<textarea class="form-control" id="benefits" name="benefits"
+											th:field="*{benefits}" rows="3"></textarea>
+									</div>
+
+									<!-- Salario -->
+									<div class="row mb-3">
+										<div class="col-md-4">
+											<label for="salaryMin" class="form-label">Salario Mínimo</label>
+											<input type="number" step="0.01" class="form-control" id="salaryMin"
+												name="salaryMin" th:field="*{salaryMin}">
+										</div>
+										<div class="col-md-4">
+											<label for="salaryMax" class="form-label">Salario Máximo</label>
+											<input type="number" step="0.01" class="form-control" id="salaryMax"
+												name="salaryMax" th:field="*{salaryMax}">
+										</div>
+										<div class="col-md-4">
+											<label for="salaryCurrency" class="form-label">Moneda</label>
+											<select class="form-select" id="salaryCurrency" name="salaryCurrency"
+												th:field="*{salaryCurrency}">
+												<option value="EUR">EUR</option>
+												<option value="USD">USD</option>
+												<option value="GBP">GBP</option>
+											</select>
+										</div>
+									</div>
+
+									<!-- Ubicación y Modalidad -->
+									<div class="row mb-3">
+										<div class="col-md-6">
+											<label for="location" class="form-label">Ubicación *</label>
+											<div class="position-relative">
+												<input type="text" class="form-control" id="location" name="location"
+													th:field="*{location}" placeholder="Ej: Madrid, España"
+													autocomplete="off" required>
+												<div id="locationDropdown" class="dropdown-menu w-100"
+													style="display: none; max-height: 300px; overflow-y: auto; position: absolute; z-index: 1000;">
+													<!-- Options will be populated by JavaScript -->
+												</div>
+												<div class="invalid-feedback" id="locationError" style="display: none;">
+												</div>
+											</div>
+										</div>
+										<div class="col-md-6">
+											<label for="workMode" class="form-label">Modalidad de Trabajo</label>
+											<select class="form-select" id="workMode" name="workMode"
+												th:field="*{workMode}">
+												<option value="">Selecciona</option>
+												<!-- Options will be populated from JSON -->
+											</select>
+										</div>
+									</div>
+
+									<!-- Tipo de Contrato y Experiencia -->
+									<div class="row mb-3">
+										<div class="col-md-6">
+											<label for="contractType" class="form-label">Tipo de Contrato</label>
+											<select class="form-select" id="contractType" name="contractType"
+												th:field="*{contractType}">
+												<option value="">Selecciona</option>
+												<!-- Options will be populated from JSON -->
+											</select>
+										</div>
+										<div class="col-md-6">
+											<label for="experienceRequired" class="form-label">Experiencia
+												Requerida</label>
+											<select class="form-select" id="experienceRequired"
+												name="experienceRequired" th:field="*{experienceRequired}">
+												<option value="">Selecciona</option>
+												<option value="JUNIOR">Junior (0-2 años)</option>
+												<option value="MID">Mid (2-5 años)</option>
+												<option value="SENIOR">Senior (5+ años)</option>
+											</select>
+										</div>
+									</div>
+
+									<!-- Educación y Vacantes -->
+									<div class="row mb-3">
+										<div class="col-md-6">
+											<label for="educationRequired" class="form-label">Educación
+												Requerida</label>
+											<input type="text" class="form-control" id="educationRequired"
+												name="educationRequired" th:field="*{educationRequired}"
+												list="educationOptions" placeholder="Ej: Grado en Ingeniería">
+											<datalist id="educationOptions">
+												<!-- Options will be populated from JSON -->
+											</datalist>
+										</div>
+										<div class="col-md-6">
+											<label for="vacancies" class="form-label">Vacantes</label>
+											<input type="number" class="form-control" id="vacancies" name="vacancies"
+												th:field="*{vacancies}" value="1" min="1">
+										</div>
+									</div>
+
+									<!-- Skills -->
+									<div class="mb-3">
+										<label class="form-label">Habilidades Requeridas</label>
+										<div class="row">
+											<div th:each="skill : ${skills}" class="col-md-4 mb-2">
+												<div class="form-check">
+													<input class="form-check-input" type="checkbox" name="skillIds"
+														th:value="${skill.id}" th:id="'skill_' + ${skill.id}">
+													<label class="form-check-label" th:for="'skill_' + ${skill.id}"
+														th:text="${skill.name}"></label>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Estado -->
+									<div class="mb-3">
+										<label for="status" class="form-label">Estado</label>
+										<select class="form-select" id="status" name="status" th:field="*{status}">
+											<option value="PUBLISHED">Publicada</option>
+											<option value="DRAFT">Borrador</option>
+											<option value="CLOSED">Cerrada</option>
+										</select>
+									</div>
+
+									<!-- Botones -->
+									<div class="d-grid gap-2 d-md-flex justify-content-md-end">
+										<a th:href="@{/offers/{id}(id=${offerId})}" class="btn btn-secondary me-md-2">
+											<i class="fas fa-times me-2"></i>Cancelar
+										</a>
+										<button type="submit" class="btn btn-warning">
+											<i class="fas fa-save me-2"></i>Actualizar Oferta
+										</button>
+									</div>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<th:block layout:fragment="scripts-extra">
+		<script src="/js/edit-offer.js"></script>
+	</th:block>
+</body>
+
+</html>

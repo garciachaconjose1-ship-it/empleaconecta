@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <div th:fragment="offer-card(offer)" class="card h-100 offer-card shadow-sm">
+        <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+                <div class="company-logo me-3">
+                    <img th:if="${offer.companyLogo != null}" 
+                         th:src="${offer.companyLogo}" 
+                         th:alt="${offer.companyName}"
+                         class="rounded" width="50" height="50">
+                    <div th:unless="${offer.companyLogo != null}" 
+                         class="bg-primary text-white rounded d-flex align-items-center justify-content-center"
+                         style="width: 50px; height: 50px;">
+                        <i class="fas fa-building fa-lg"></i>
+                    </div>
+                </div>
+                <div>
+                    <h5 class="card-title mb-1">
+                        <a th:href="@{/offers/{id}(id=${offer.id})}" 
+                           class="text-decoration-none text-dark"
+                           th:text="${offer.title}">
+                            Título de la oferta
+                        </a>
+                    </h5>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-building me-1"></i>
+                        <span th:text="${offer.companyName}">Empresa</span>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="offer-details mb-3">
+                <p class="mb-2" th:if="${offer.location}">
+                    <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                    <span th:text="${offer.location}">Madrid</span>
+                </p>
+                <p class="mb-2" th:if="${offer.contractType}">
+                    <i class="fas fa-file-contract text-primary me-2"></i>
+                    <span th:text="${offer.contractType}">Indefinido</span>
+                </p>
+                <p class="mb-2" th:if="${offer.workMode}">
+                    <i class="fas fa-laptop-house text-primary me-2"></i>
+                    <span th:text="${offer.workMode}">Remoto</span>
+                </p>
+                <p class="mb-2" th:if="${offer.salaryMin != null or offer.salaryMax != null}">
+                    <i class="fas fa-euro-sign text-primary me-2"></i>
+                    <span th:if="${offer.salaryMin != null and offer.salaryMax != null}">
+                        <span th:text="${#numbers.formatDecimal(offer.salaryMin, 0, 'COMMA', 0, 'POINT')}">30000</span>
+                        - 
+                        <span th:text="${#numbers.formatDecimal(offer.salaryMax, 0, 'COMMA', 0, 'POINT')}">40000</span>
+                        <span th:text="${offer.salaryCurrency}">EUR</span>
+                    </span>
+                    <span th:if="${offer.salaryMin != null and offer.salaryMax == null}">
+                        Desde <span th:text="${#numbers.formatDecimal(offer.salaryMin, 0, 'COMMA', 0, 'POINT')}">30000</span>
+                        <span th:text="${offer.salaryCurrency}">EUR</span>
+                    </span>
+                    <span th:if="${offer.salaryMin == null and offer.salaryMax != null}">
+                        Hasta <span th:text="${#numbers.formatDecimal(offer.salaryMax, 0, 'COMMA', 0, 'POINT')}">40000</span>
+                        <span th:text="${offer.salaryCurrency}">EUR</span>
+                    </span>
+                </p>
+            </div>
+            
+            <div class="skills mb-3" th:if="${offer.skills != null and !offer.skills.isEmpty()}">
+                <span th:each="skill, iterStat : ${offer.skills}" 
+                      th:if="${iterStat.index < 4}"
+                      class="badge bg-light text-dark me-1 mb-1"
+                      th:text="${skill}">
+                    Java
+                </span>
+                <span th:if="${offer.skills.size() > 4}" 
+                      class="badge bg-light text-dark">
+                    +<span th:text="${offer.skills.size() - 4}">2</span> más
+                </span>
+            </div>
+            
+            <p class="card-text text-muted small mb-3" 
+               th:text="${#strings.abbreviate(offer.description, 120)}">
+                Descripción breve de la oferta...
+            </p>
+            
+            <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                    <i class="fas fa-clock me-1"></i>
+                    <span th:text="${#temporals.format(offer.createdAt, 'dd/MM/yyyy')}">01/01/2024</span>
+                </small>
+                <a th:href="@{/offers/{id}(id=${offer.id})}" 
+                   class="btn btn-sm btn-primary">
+                    Ver detalles
+                    <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

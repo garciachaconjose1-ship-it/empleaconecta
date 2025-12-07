@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL_TEST:jdbc:mysql://localhost:3306/empleaconecta_dev?useSSL=false&serverTimezone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:empleaconectauser}
+    password: ${SPRING_DATASOURCE_PASSWORD:empleaconectapass}
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  
+  flyway:
+    enabled: false
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:test_secret_key_for_testing_purposes_only}
+    expiration-ms: ${APP_JWT_EXPIRATION_MS:3600000}
+
+logging:
+  level:
+    com.empleaconecta: INFO
+    org.springframework: WARN
+

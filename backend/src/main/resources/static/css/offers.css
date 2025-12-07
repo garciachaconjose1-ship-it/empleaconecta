@@ -1,0 +1,40 @@
+/* ========================================
+   Estilos de ofertas - EmpleaConecta
+   ======================================== */
+
+/* Smooth scroll behavior */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Smooth transitions for filter inputs */
+#filters-form input,
+#filters-form select {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#filters-form input:hover,
+#filters-form select:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 2px 8px rgba(13, 110, 253, 0.1);
+}
+
+/* Smooth loading animation */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.htmx-indicator.htmx-request .spinner-border {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* Pagination link styling */
+.pagination-link {
+    cursor: pointer;
+}
+

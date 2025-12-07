@@ -1,0 +1,80 @@
+# Maven / Java
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.jar
+.mvn/
+*.log
+*.class
+*.jar
+*.war
+*.ear
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment / Secrets
+.env
+*.env
+env.local
+.env.local
+
+# Application properties (sensibles)
+application-local.yml
+application-local.properties
+application-prod.yml
+application-prod.properties
+
+# Logs
+logs/
+*.log
+
+# Node / frontend (if using SPA)
+node_modules/
+dist/
+build/
+
+# Docker
+docker-compose.override.yml
+
+# Test output
+coverage/
+surefire-reports/
+failsafe-reports/
+
+# Database
+*.sql.backup
+*.mwb
+repair-*.sql
+update-*.sql
+
+# Others
+*.tmp
+*.swp
+
+# Deployment / Sensitive files (NO subir al repo)
+GITHUB_SECRETS.txt
+*-info.txt
+*-deployment-info.txt
+*-vm-info.txt
+azure-info.txt
+mysql-vm-info.txt
+vm-deployment-info.txt
+dns-config-instructions.txt
+opciones-gratuitas.txt
+cookies.txt
+hotspot_pid*.empleacoencta_logo.png
+
+# Entorno y ficheros sensibles
+backend/.env
+backend/uploads/
+backend/uploads/**
+backend/target/
+*.log

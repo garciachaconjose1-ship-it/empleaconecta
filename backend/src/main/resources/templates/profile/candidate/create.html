@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Crear Perfil de Candidato - EmpleaConecta</title>
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
+</head>
+<body>
+    <div layout:fragment="content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="bg-light py-2">
+            <div class="container">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="/profile/candidate">Mi Perfil</a></li>
+                    <li class="breadcrumb-item active">Crear Perfil</li>
+                </ol>
+            </div>
+        </nav>
+
+        <section class="py-5">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-10 mx-auto">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-primary text-white">
+                                <h4 class="mb-0">
+                                    <i class="fas fa-user-plus me-2"></i>Crear Perfil de Candidato
+                                </h4>
+                            </div>
+                            <div class="card-body">
+                                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                                    <i class="fas fa-exclamation-circle me-2"></i>
+                                    <span th:text="${error}"></span>
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+
+                                <form th:action="@{/profile/candidate}" 
+                                      th:object="${profileRequest}" 
+                                      method="post"
+                                      enctype="multipart/form-data"
+                                      novalidate>
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                                    <h5 class="text-primary mb-3 mt-4">
+                                        <i class="fas fa-info-circle me-2"></i>Información Personal
+                                    </h5>
+                                    <hr>
+
+                                    <div class="row mb-3">
+                                        <div class="col-12">
+                                            <label for="bio" class="form-label">Biografía <span class="text-danger">*</span></label>
+                                            <textarea class="form-control" 
+                                                      id="bio" 
+                                                      th:field="*{bio}" 
+                                                      rows="4" 
+                                                      placeholder="Cuéntanos sobre ti..."
+                                                      required
+                                                      minlength="10"
+                                                      maxlength="1000"></textarea>
+                                            <small class="text-muted">Mínimo 10 caracteres, máximo 1000 caracteres</small>
+                                            <div id="bioCount" class="text-muted"></div>
+                                            <div class="invalid-feedback">
+                                                Por favor, introduce una biografía (mínimo 10 caracteres).
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <h5 class="text-primary mb-3 mt-4">
+                                        <i class="fas fa-briefcase me-2"></i>Información Profesional
+                                    </h5>
+                                    <hr>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="currentPosition" class="form-label">Posición Actual <span class="text-danger">*</span></label>
+                                            <input type="text" 
+                                                   class="form-control" 
+                                                   id="currentPosition" 
+                                                   th:field="*{currentPosition}" 
+                                                   placeholder="Ej: Desarrollador Senior"
+                                                   required>
+                                            <div class="invalid-feedback">
+                                                Por favor, introduce tu posición actual.
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="yearsOfExperience" class="form-label">Años de Experiencia</label>
+                                            <input type="number" 
+                                                   class="form-control" 
+                                                   id="yearsOfExperience" 
+                                                   th:field="*{yearsOfExperience}" 
+                                                   min="0" 
+                                                   placeholder="Ej: 5">
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="educationLevel" class="form-label">Nivel de Educación <span class="text-danger">*</span></label>
+                                            <select class="form-select" 
+                                                    id="educationLevel" 
+                                                    th:field="*{educationLevel}"
+                                                    required>
+                                                <option value="">Selecciona...</option>
+                                                <!-- Options will be populated from JSON -->
+                                            </select>
+                                            <div class="invalid-feedback">
+                                                Por favor, selecciona tu nivel de educación.
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="location" class="form-label">Ubicación <span class="text-danger">*</span></label>
+                                            <div class="position-relative">
+                                                <input type="text" 
+                                                       class="form-control" 
+                                                       id="location" 
+                                                       th:field="*{location}" 
+                                                       placeholder="Ej: Madrid"
+                                                       autocomplete="off"
+                                                       required>
+                                                <div id="locationDropdown" class="dropdown-menu w-100" style="display: none; max-height: 300px; overflow-y: auto; position: absolute; z-index: 1000;">
+                                                
+                                                </div>
+                                                <div class="invalid-feedback" id="locationError" style="display: none;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="contactEmail" class="form-label">Email de Contacto</label>
+                                            <input type="email" 
+                                                   class="form-control" 
+                                                   id="contactEmail" 
+                                                   name="contactEmail"
+                                                   placeholder="contacto@ejemplo.com">
+                                            <small class="text-muted">Email alternativo para contacto profesional</small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="contactPhone" class="form-label">Teléfono de Contacto</label>
+                                            <input type="tel" 
+                                                   class="form-control" 
+                                                   id="contactPhone" 
+                                                   name="contactPhone"
+                                                   placeholder="+34 600 000 000">
+                                            <small class="text-muted">Teléfono para contacto profesional</small>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="birthDate" class="form-label">Fecha de Nacimiento</label>
+                                            <input type="date" 
+                                                   class="form-control" 
+                                                   id="birthDate" 
+                                                   name="birthDate">
+                                            <small class="text-muted">Opcional - Solo para estadísticas</small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="availability" class="form-label">Disponibilidad <span class="text-danger">*</span></label>
+                                            <select class="form-select" 
+                                                    id="availability" 
+                                                    th:field="*{availability}"
+                                                    required>
+                                                <option value="">Selecciona...</option>
+                                                <option value="Inmediata">Inmediata</option>
+                                                <option value="1 mes">1 mes</option>
+                                                <option value="2-3 meses">2-3 meses</option>
+                                                <option value="Más de 3 meses">Más de 3 meses</option>
+                                            </select>
+                                            <div class="invalid-feedback">
+                                                Por favor, selecciona tu disponibilidad.
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Disponibilidad para Viajar</label>
+                                            <div class="form-check form-switch mt-2">
+                                                <input class="form-check-input" 
+                                                       type="checkbox" 
+                                                       id="willingToRelocate" 
+                                                       th:field="*{willingToRelocate}">
+                                                <label class="form-check-label" for="willingToRelocate">
+                                                    Sí, estoy disponible para viajar
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-12">
+                                            <label class="form-label">Preferencia de Trabajo</label>
+                                            <div id="workPreferenceContainer">
+                                                <!-- Options will be populated from JSON -->
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-12">
+                                            <label class="form-label">Tipo de Contrato Preferido</label>
+                                            <div id="contractPreferenceContainer">
+                                                <!-- Options will be populated from JSON -->
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="desiredSalaryMin" class="form-label">Salario Mínimo Deseado (€)</label>
+                                            <input type="number" 
+                                                   class="form-control" 
+                                                   id="desiredSalaryMin" 
+                                                   th:field="*{desiredSalaryMin}" 
+                                                   min="0" 
+                                                   step="1000" 
+                                                   placeholder="Ej: 30000">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="desiredSalaryMax" class="form-label">Salario Máximo Deseado (€)</label>
+                                            <input type="number" 
+                                                   class="form-control" 
+                                                   id="desiredSalaryMax" 
+                                                   th:field="*{desiredSalaryMax}" 
+                                                   min="0" 
+                                                   step="1000" 
+                                                   placeholder="Ej: 50000">
+                                        </div>
+                                    </div>
+
+                                    <!-- Enlaces -->
+                                    <h5 class="text-primary mb-3 mt-4">
+                                        <i class="fas fa-link me-2"></i>Enlaces
+                                    </h5>
+                                    <hr>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-4">
+                                            <label for="linkedinUrl" class="form-label">LinkedIn URL</label>
+                                            <input type="url" 
+                                                   class="form-control" 
+                                                   id="linkedinUrl" 
+                                                   th:field="*{linkedinUrl}" 
+                                                   placeholder="https://linkedin.com/in/usuario">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="githubUrl" class="form-label">GitHub URL</label>
+                                            <input type="url" 
+                                                   class="form-control" 
+                                                   id="githubUrl" 
+                                                   th:field="*{githubUrl}" 
+                                                   placeholder="https://github.com/usuario">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="portfolioUrl" class="form-label">Portfolio URL</label>
+                                            <input type="url" 
+                                                   class="form-control" 
+                                                   id="portfolioUrl" 
+                                                   th:field="*{portfolioUrl}" 
+                                                   placeholder="https://miportfolio.com">
+                                        </div>
+                                    </div>
+
+                                    <!-- Habilidades -->
+                                    <h5 class="text-primary mb-3 mt-4">
+                                        <i class="fas fa-tools me-2"></i>Habilidades
+                                    </h5>
+                                    <hr>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Selecciona tus habilidades</label>
+                                        <div class="form-control" id="skills-container" style="min-height: 150px; max-height: 300px; overflow-y: auto;">
+                                            <div th:each="skill : ${allSkills}" 
+                                                 class="skill-tag"
+                                                 th:attr="data-skill-id=${skill.id}"
+                                                 th:classappend="${selectedSkillIds != null and selectedSkillIds.contains(skill.id)} ? 'selected' : ''">
+                                                <i class="fas fa-check-circle me-1" 
+                                                   th:style="${selectedSkillIds != null and selectedSkillIds.contains(skill.id)} ? 'display:inline' : 'display:none'"></i>
+                                                <span th:text="${skill.name}">Habilidad</span>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">Haz clic en las habilidades para seleccionarlas/deseleccionarlas</small>
+                                    </div>
+
+                                    <input type="hidden" 
+                                           id="skillIds" 
+                                           name="skillIds" 
+                                           th:value="${selectedSkillIds != null ? #strings.listJoin(selectedSkillIds, ',') : ''}">
+
+                                    <!-- CV URL -->
+                                    <h5 class="text-primary mb-3 mt-4">
+                                        <i class="fas fa-file-pdf me-2"></i>Currículum Vitae
+                                    </h5>
+                                    <hr>
+
+                                    <div class="mb-3">
+                                        <label for="cvUrl" class="form-label">URL del CV (opcional)</label>
+                                        <input type="url" 
+                                               class="form-control" 
+                                               id="cvUrl" 
+                                               th:field="*{cvUrl}" 
+                                               placeholder="https://ejemplo.com/mi-cv.pdf">
+                                        <small class="text-muted">Puedes subir el CV después de crear tu perfil</small>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="cvFile" class="form-label">Subir CV (PDF, DOC, DOCX - Máx. 10MB)</label>
+                                        <input type="file" 
+                                               class="form-control" 
+                                               id="cvFile" 
+                                               name="cvFile"
+                                               accept=".pdf,.doc,.docx">
+                                        <small class="text-muted">Formatos permitidos: PDF, DOC, DOCX. Tamaño máximo: 10MB</small>
+                                        <div id="cvFileError" class="text-danger mt-1" style="display: none;"></div>
+                                    </div>
+
+                                    <!-- Botones -->
+                                    <div class="d-flex justify-content-between mt-4">
+                                        <a href="/profile/candidate" class="btn btn-secondary">
+                                            <i class="fas fa-times me-2"></i>Cancelar
+                                        </a>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-2"></i>Crear Perfil
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            let selectedSkills = new Set();
+            
+            // Inicializar habilidades seleccionadas
+            var skillIdsArray = /*[[${selectedSkillIds}]]*/ [];
+            if (skillIdsArray && skillIdsArray.length > 0) {
+                skillIdsArray.forEach(function(skillId) {
+                    selectedSkills.add(skillId);
+                });
+            }
+
+            // Agregar event listeners cuando el DOM esté listo
+            document.addEventListener('DOMContentLoaded', function() {
+                // Cargar datos del JSON
+                loadJSONData();
+                
+                // Validación de habilidades
+                const skillsContainer = document.getElementById('skills-container');
+                if (skillsContainer) {
+                    skillsContainer.addEventListener('click', function(event) {
+                        const skillTag = event.target.closest('.skill-tag');
+                        if (skillTag) {
+                            const skillId = parseInt(skillTag.getAttribute('data-skill-id'));
+                            toggleSkill(skillId, skillTag);
+                        }
+                    });
+                }
+
+                // Limpiar clases de validación al cargar (evitar mensajes automáticos)
+                const form = document.querySelector('form');
+                if (form) {
+                    // Remover clase was-validated si existe al cargar
+                    form.classList.remove('was-validated');
+                    
+                    // Limpiar clases de validación de todos los campos requeridos
+                    const requiredFields = ['currentPosition', 'bio', 'educationLevel', 'location', 'availability'];
+                    requiredFields.forEach(function(fieldId) {
+                        const field = document.getElementById(fieldId);
+                        if (field) {
+                            field.classList.remove('is-invalid', 'is-valid');
+                            // Ocultar mensajes de error
+                            const invalidFeedback = field.parentElement?.querySelector('.invalid-feedback');
+                            if (invalidFeedback) {
+                                invalidFeedback.style.display = 'none';
+                            }
+                        }
+                    });
+                    
+                    form.addEventListener('submit', function(event) {
+                        if (!validateForm()) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    });
+                }
+
+                // Validación en tiempo real de campos (solo en blur, no al cargar)
+                setupRealTimeValidation();
+            });
+            
+            // Función para cargar datos del JSON
+            async function loadJSONData() {
+                if (typeof JSONUtils === 'undefined') {
+                    setTimeout(loadJSONData, 200);
+                    return;
+                }
+                
+                try {
+                    const jsonData = await JSONUtils.loadJSONFile('/data/locations.json');
+                    
+                    // Poblar nivel de educación
+                    const educationSelect = document.getElementById('educationLevel');
+                    if (educationSelect && jsonData.educationLevels) {
+                        const defaultText = educationSelect.querySelector('option[value=""]')?.textContent || 'Selecciona...';
+                        educationSelect.innerHTML = '';
+                        const defaultOpt = document.createElement('option');
+                        defaultOpt.value = '';
+                        defaultOpt.textContent = defaultText;
+                        educationSelect.appendChild(defaultOpt);
+                        
+                        jsonData.educationLevels.forEach(function(education) {
+                            const option = document.createElement('option');
+                            option.value = education;
+                            option.textContent = education;
+                            educationSelect.appendChild(option);
+                        });
+                    }
+                    
+                    // Inicializar autocompletado de ubicación
+                    const locationInput = document.getElementById('location');
+                    const locationDropdown = document.getElementById('locationDropdown');
+                    const locationError = document.getElementById('locationError');
+                    let allLocations = jsonData.locations || [];
+                    
+                    // Guardar ubicaciones globalmente para validación
+                    window.allLocations = allLocations;
+                    
+                    // Función para validar ubicación
+                    function validateLocation(locationValue) {
+                        if (!locationValue || locationValue.trim() === '') {
+                            return false;
+                        }
+                        const trimmedValue = locationValue.trim();
+                        return allLocations.some(function(loc) {
+                            return loc.toLowerCase() === trimmedValue.toLowerCase();
+                        });
+                    }
+                    
+                    // Función para mostrar error de ubicación
+                    function showLocationError(message) {
+                        if (locationError) {
+                            locationError.textContent = message;
+                            locationError.style.display = 'block';
+                        }
+                        if (locationInput) {
+                            locationInput.classList.add('is-invalid');
+                            locationInput.classList.remove('is-valid');
+                        }
+                    }
+                    
+                    // Función para ocultar error de ubicación
+                    function hideLocationError() {
+                        if (locationError) {
+                            locationError.style.display = 'none';
+                        }
+                        if (locationInput) {
+                            locationInput.classList.remove('is-invalid');
+                        }
+                    }
+                    
+                    // Función para filtrar ubicaciones
+                    function filterLocations(query) {
+                        if (!query || query.trim() === '') {
+                            return allLocations.slice(0, 10);
+                        }
+                        const lowerQuery = query.toLowerCase();
+                        return allLocations.filter(function(loc) {
+                            return loc.toLowerCase().includes(lowerQuery);
+                        }).slice(0, 10);
+                    }
+                    
+                    // Función para mostrar dropdown
+                    function showLocationDropdown(query) {
+                        if (!locationDropdown || !locationInput) return;
+                        
+                        const filtered = filterLocations(query);
+                        locationDropdown.innerHTML = '';
+                        
+                        if (filtered.length === 0) {
+                            locationDropdown.style.display = 'none';
+                            return;
+                        }
+                        
+                        filtered.forEach(function(loc) {
+                            const item = document.createElement('a');
+                            item.className = 'dropdown-item';
+                            item.href = '#';
+                            item.textContent = loc;
+                            item.addEventListener('click', function(e) {
+                                e.preventDefault();
+                                locationInput.value = loc;
+                                locationDropdown.style.display = 'none';
+                                hideLocationError();
+                                locationInput.classList.add('is-valid');
+                            });
+                            locationDropdown.appendChild(item);
+                        });
+                        
+                        locationDropdown.style.display = 'block';
+                    }
+                    
+                    // Función para ocultar dropdown
+                    function hideLocationDropdown() {
+                        if (locationDropdown) {
+                            setTimeout(function() {
+                                locationDropdown.style.display = 'none';
+                            }, 200);
+                        }
+                    }
+                    
+                    // Event listeners para ubicación
+                    if (locationInput) {
+                        locationInput.addEventListener('input', function() {
+                            showLocationDropdown(this.value);
+                            hideLocationError();
+                            this.classList.remove('is-invalid', 'is-valid');
+                        });
+                        
+                        locationInput.addEventListener('focus', function() {
+                            if (this.value) {
+                                showLocationDropdown(this.value);
+                            } else {
+                                showLocationDropdown('');
+                            }
+                        });
+                        
+                        locationInput.addEventListener('blur', function() {
+                            hideLocationDropdown();
+                            // Validar solo en blur, no al cargar
+                            if (this.value && this.value.trim()) {
+                                if (validateLocation(this.value)) {
+                                    hideLocationError();
+                                    this.classList.remove('is-invalid');
+                                    this.classList.add('is-valid');
+                                } else {
+                                    showLocationError('Por favor, selecciona una ubicación válida de la lista.');
+                                }
+                            }
+                        });
+                    }
+                    
+                    // Prevenir que el dropdown se cierre al hacer clic dentro
+                    if (locationDropdown) {
+                        locationDropdown.addEventListener('mousedown', function(e) {
+                            e.preventDefault();
+                        });
+                    }
+                    
+                    // Poblar Preferencia de Trabajo (workModes)
+                    const workPreferenceContainer = document.getElementById('workPreferenceContainer');
+                    if (workPreferenceContainer && jsonData.workModes) {
+                        workPreferenceContainer.innerHTML = '';
+                        jsonData.workModes.forEach(function(workMode, index) {
+                            const div = document.createElement('div');
+                            div.className = 'form-check';
+                            const input = document.createElement('input');
+                            input.className = 'form-check-input';
+                            input.type = 'radio';
+                            input.name = 'workPreference';
+                            input.id = 'workPreference' + index;
+                            input.value = workMode;
+                            if (index === 0) input.checked = true; // Marcar el primero por defecto
+                            
+                            const label = document.createElement('label');
+                            label.className = 'form-check-label';
+                            label.setAttribute('for', 'workPreference' + index);
+                            label.textContent = workMode;
+                            
+                            div.appendChild(input);
+                            div.appendChild(label);
+                            workPreferenceContainer.appendChild(div);
+                        });
+                    }
+                    
+                    // Poblar Tipo de Contrato Preferido (contractTypes)
+                    const contractPreferenceContainer = document.getElementById('contractPreferenceContainer');
+                    if (contractPreferenceContainer && jsonData.contractTypes) {
+                        contractPreferenceContainer.innerHTML = '';
+                        jsonData.contractTypes.forEach(function(contractType, index) {
+                            const div = document.createElement('div');
+                            div.className = 'form-check form-check-inline';
+                            const input = document.createElement('input');
+                            input.className = 'form-check-input';
+                            input.type = 'checkbox';
+                            input.id = 'contractPreference' + index;
+                            input.name = 'contractTypes';
+                            input.value = contractType;
+                            
+                            const label = document.createElement('label');
+                            label.className = 'form-check-label';
+                            label.setAttribute('for', 'contractPreference' + index);
+                            label.textContent = contractType;
+                            
+                            div.appendChild(input);
+                            div.appendChild(label);
+                            contractPreferenceContainer.appendChild(div);
+                        });
+                    }
+                    
+                    // Guardar en localStorage
+                    JSONUtils.saveToLocalStorage('empleaconecta_locations_data', jsonData);
+                } catch (error) {
+                    console.error('Error loading JSON data:', error);
+                    // Intentar cargar desde cache
+                    if (typeof JSONUtils !== 'undefined') {
+                        const cachedData = JSONUtils.loadFromLocalStorage('empleaconecta_locations_data');
+                        if (cachedData) {
+                            // Poblar educación desde cache
+                            const educationSelect = document.getElementById('educationLevel');
+                            if (educationSelect && cachedData.educationLevels) {
+                                const defaultText = educationSelect.querySelector('option[value=""]')?.textContent || 'Selecciona...';
+                                educationSelect.innerHTML = '';
+                                const defaultOpt = document.createElement('option');
+                                defaultOpt.value = '';
+                                defaultOpt.textContent = defaultText;
+                                educationSelect.appendChild(defaultOpt);
+                                
+                                cachedData.educationLevels.forEach(function(education) {
+                                    const option = document.createElement('option');
+                                    option.value = education;
+                                    option.textContent = education;
+                                    educationSelect.appendChild(option);
+                                });
+                            }
+                            
+                            // Configurar ubicaciones desde cache
+                            const locationInput = document.getElementById('location');
+                            if (locationInput && cachedData.locations) {
+                                window.allLocations = cachedData.locations || [];
+                            }
+                            
+                            // Poblar Preferencia de Trabajo desde cache
+                            const workPreferenceContainer = document.getElementById('workPreferenceContainer');
+                            if (workPreferenceContainer && cachedData.workModes) {
+                                workPreferenceContainer.innerHTML = '';
+                                cachedData.workModes.forEach(function(workMode, index) {
+                                    const div = document.createElement('div');
+                                    div.className = 'form-check';
+                                    const input = document.createElement('input');
+                                    input.className = 'form-check-input';
+                                    input.type = 'radio';
+                                    input.name = 'workPreference';
+                                    input.id = 'workPreference' + index;
+                                    input.value = workMode;
+                                    if (index === 0) input.checked = true;
+                                    
+                                    const label = document.createElement('label');
+                                    label.className = 'form-check-label';
+                                    label.setAttribute('for', 'workPreference' + index);
+                                    label.textContent = workMode;
+                                    
+                                    div.appendChild(input);
+                                    div.appendChild(label);
+                                    workPreferenceContainer.appendChild(div);
+                                });
+                            }
+                            
+                            // Poblar Tipo de Contrato Preferido desde cache
+                            const contractPreferenceContainer = document.getElementById('contractPreferenceContainer');
+                            if (contractPreferenceContainer && cachedData.contractTypes) {
+                                contractPreferenceContainer.innerHTML = '';
+                                cachedData.contractTypes.forEach(function(contractType, index) {
+                                    const div = document.createElement('div');
+                                    div.className = 'form-check form-check-inline';
+                                    const input = document.createElement('input');
+                                    input.className = 'form-check-input';
+                                    input.type = 'checkbox';
+                                    input.id = 'contractPreference' + index;
+                                    input.name = 'contractTypes';
+                                    input.value = contractType;
+                                    
+                                    const label = document.createElement('label');
+                                    label.className = 'form-check-label';
+                                    label.setAttribute('for', 'contractPreference' + index);
+                                    label.textContent = contractType;
+                                    
+                                    div.appendChild(input);
+                                    div.appendChild(label);
+                                    contractPreferenceContainer.appendChild(div);
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+
+            function toggleSkill(skillId, skillTag) {
+                const checkIcon = skillTag.querySelector('.fa-check-circle');
+                
+                if (selectedSkills.has(skillId)) {
+                    selectedSkills.delete(skillId);
+                    skillTag.classList.remove('selected');
+                    if (checkIcon) checkIcon.style.display = 'none';
+                } else {
+                    selectedSkills.add(skillId);
+                    skillTag.classList.add('selected');
+                    if (checkIcon) checkIcon.style.display = 'inline';
+                }
+                
+                updateSkillIdsInput();
+            }
+
+            function updateSkillIdsInput() {
+                const skillIdsInput = document.getElementById('skillIds');
+                if (skillIdsInput) {
+                    skillIdsInput.value = Array.from(selectedSkills).join(',');
+                }
+            }
+
+            // Validación en tiempo real
+            function setupRealTimeValidation() {
+                // Validación de email (campo opcional, solo validar si existe)
+                const contactEmail = document.getElementById('contactEmail');
+                if (contactEmail) {
+                    contactEmail.addEventListener('blur', function() {
+                        validateEmail(this);
+                    });
+                    contactEmail.addEventListener('input', function() {
+                        clearError(this);
+                    });
+                }
+
+                // Validación de teléfono (campo opcional, solo validar si existe)
+                const contactPhone = document.getElementById('contactPhone');
+                if (contactPhone) {
+                    contactPhone.addEventListener('blur', function() {
+                        validatePhone(this);
+                    });
+                    contactPhone.addEventListener('input', function() {
+                        clearError(this);
+                    });
+                }
+
+                // Validación de fecha (campo opcional, solo validar si existe)
+                const birthDate = document.getElementById('birthDate');
+                if (birthDate) {
+                    birthDate.addEventListener('change', function() {
+                        validateDate(this);
+                    });
+                }
+
+                // Validación de URLs (solo validar campos que existen)
+                const urlFields = ['linkedinUrl', 'githubUrl', 'portfolioUrl', 'cvUrl'];
+                urlFields.forEach(function(fieldId) {
+                    const field = document.getElementById(fieldId);
+                    if (field) {
+                        field.addEventListener('blur', function() {
+                            validateURL(this);
+                        });
+                        field.addEventListener('input', function() {
+                            clearError(this);
+                        });
+                    }
+                });
+
+                // Validación de números (solo validar campos que existen)
+                const numberFields = ['yearsOfExperience', 'desiredSalaryMin', 'desiredSalaryMax'];
+                numberFields.forEach(function(fieldId) {
+                    const field = document.getElementById(fieldId);
+                    if (field) {
+                        field.addEventListener('blur', function() {
+                            validateNumber(this);
+                        });
+                        field.addEventListener('input', function() {
+                            clearError(this);
+                        });
+                    }
+                });
+
+                // Validación de salario (mínimo debe ser menor que máximo)
+                const salaryMin = document.getElementById('desiredSalaryMin');
+                const salaryMax = document.getElementById('desiredSalaryMax');
+                if (salaryMin && salaryMax) {
+                    [salaryMin, salaryMax].forEach(function(field) {
+                        field.addEventListener('blur', function() {
+                            validateSalaryRange();
+                        });
+                    });
+                }
+
+                // Validación de archivo CV (campo opcional, solo validar si existe)
+                const cvFile = document.getElementById('cvFile');
+                if (cvFile) {
+                    cvFile.addEventListener('change', function() {
+                        validateFile(this);
+                    });
+                }
+
+                // Validación de radio buttons (solo validar si existen)
+                const workPreferenceRadios = document.querySelectorAll('input[name="workPreference"]');
+                if (workPreferenceRadios && workPreferenceRadios.length > 0) {
+                    workPreferenceRadios.forEach(function(radio) {
+                        radio.addEventListener('change', function() {
+                            validateRadioGroup('workPreference');
+                        });
+                    });
+                }
+
+                // Validación de checkboxes (solo validar si existen)
+                const contractCheckboxes = document.querySelectorAll('input[name="contractTypes"]');
+                if (contractCheckboxes && contractCheckboxes.length > 0) {
+                    contractCheckboxes.forEach(function(checkbox) {
+                        checkbox.addEventListener('change', function() {
+                            validateCheckboxGroup('contractTypes');
+                        });
+                    });
+                }
+
+                // Validación de textarea (solo validar si existe)
+                const bio = document.getElementById('bio');
+                if (bio) {
+                    bio.addEventListener('blur', function() {
+                        validateTextarea(this, 10, 1000);
+                    });
+                    bio.addEventListener('input', function() {
+                        clearError(this);
+                        updateCharacterCount(this, 'bioCount', 1000);
+                    });
+                }
+                
+                // Validación de campos requeridos (solo en blur, no al cargar)
+                const requiredFields = {
+                    'currentPosition': 'Por favor, introduce tu posición actual.',
+                    'educationLevel': 'Por favor, selecciona tu nivel de educación.',
+                    'availability': 'Por favor, selecciona tu disponibilidad.'
+                };
+                
+                Object.keys(requiredFields).forEach(function(fieldId) {
+                    const field = document.getElementById(fieldId);
+                    if (field) {
+                        field.addEventListener('blur', function() {
+                            if (!this.value || !this.value.trim()) {
+                                showFieldError(this, requiredFields[fieldId]);
+                            } else {
+                                clearError(this);
+                                this.classList.add('is-valid');
+                            }
+                        });
+                        field.addEventListener('input', function() {
+                            clearError(this);
+                            this.classList.remove('is-invalid', 'is-valid');
+                        });
+                    }
+                });
+            }
+
+            // Funciones de validación específicas
+            function validateEmail(field) {
+                const email = field.value.trim();
+                if (email && !isValidEmail(email)) {
+                    showFieldError(field, 'Por favor, introduce un email válido');
+                    return false;
+                }
+                clearError(field);
+                return true;
+            }
+
+            function validatePhone(field) {
+                const phone = field.value.trim();
+                if (phone && !isValidPhone(phone)) {
+                    showFieldError(field, 'Por favor, introduce un teléfono válido (ej: +34 600 000 000)');
+                    return false;
+                }
+                clearError(field);
+                return true;
+            }
+
+            function validateDate(field) {
+                const date = field.value;
+                if (date) {
+                    const selectedDate = new Date(date);
+                    const today = new Date();
+                    const minDate = new Date();
+                    minDate.setFullYear(today.getFullYear() - 100);
+                    
+                    if (selectedDate > today) {
+                        showFieldError(field, 'La fecha no puede ser futura');
+                        return false;
+                    }
+                    if (selectedDate < minDate) {
+                        showFieldError(field, 'La fecha no puede ser anterior a ' + minDate.getFullYear());
+                        return false;
+                    }
+                }
+                clearError(field);
+                return true;
+            }
+
+            function validateURL(field) {
+                const url = field.value.trim();
+                if (url && !isValidURL(url)) {
+                    showFieldError(field, 'Por favor, introduce una URL válida (debe comenzar con http:// o https://)');
+                    return false;
+                }
+                clearError(field);
+                return true;
+            }
+
+            function validateNumber(field) {
+                const value = field.value.trim();
+                if (value) {
+                    const num = parseFloat(value);
+                    const min = parseFloat(field.getAttribute('min')) || 0;
+                    
+                    if (isNaN(num)) {
+                        showFieldError(field, 'Por favor, introduce un número válido');
+                        return false;
+                    }
+                    if (num < min) {
+                        showFieldError(field, 'El valor debe ser mayor o igual a ' + min);
+                        return false;
+                    }
+                }
+                clearError(field);
+                return true;
+            }
+
+            function validateSalaryRange() {
+                const salaryMin = document.getElementById('desiredSalaryMin');
+                const salaryMax = document.getElementById('desiredSalaryMax');
+                
+                // Solo validar si ambos campos existen y tienen valores
+                if (salaryMin && salaryMax && salaryMin.value && salaryMin.value.trim() && 
+                    salaryMax.value && salaryMax.value.trim()) {
+                    const min = parseFloat(salaryMin.value);
+                    const max = parseFloat(salaryMax.value);
+                    
+                    // Verificar que ambos sean números válidos
+                    if (!isNaN(min) && !isNaN(max)) {
+                        if (min > max) {
+                            showFieldError(salaryMin, 'El salario mínimo no puede ser mayor que el máximo');
+                            showFieldError(salaryMax, 'El salario máximo no puede ser menor que el mínimo');
+                            return false;
+                        } else {
+                            clearError(salaryMin);
+                            clearError(salaryMax);
+                        }
+                    }
+                }
+                return true;
+            }
+
+            function validateFile(field) {
+                // Verificar que el campo y sus archivos existan
+                if (!field || !field.files || field.files.length === 0) {
+                    return true; // No hay archivo, no es error
+                }
+                
+                const file = field.files[0];
+                const errorDiv = document.getElementById('cvFileError');
+                
+                if (file) {
+                    const allowedExtensions = ['.pdf', '.doc', '.docx'];
+                    const fileName = file.name ? file.name.toLowerCase() : '';
+                    const fileExtension = fileName.lastIndexOf('.') >= 0 ? 
+                        fileName.substring(fileName.lastIndexOf('.')) : '';
+                    
+                    if (!fileExtension || !allowedExtensions.includes(fileExtension)) {
+                        if (errorDiv) {
+                            errorDiv.textContent = 'Formato no permitido. Solo se permiten: PDF, DOC, DOCX';
+                            errorDiv.style.display = 'block';
+                        }
+                        if (field.setCustomValidity) {
+                            field.setCustomValidity('Formato no permitido');
+                        }
+                        return false;
+                    }
+                    
+                    const maxSize = 10 * 1024 * 1024;
+                    if (file.size && file.size > maxSize) {
+                        if (errorDiv) {
+                            errorDiv.textContent = 'El archivo es demasiado grande. Tamaño máximo: 10MB';
+                            errorDiv.style.display = 'block';
+                        }
+                        if (field.setCustomValidity) {
+                            field.setCustomValidity('Archivo demasiado grande');
+                        }
+                        return false;
+                    }
+                    
+                    if (errorDiv) {
+                        errorDiv.style.display = 'none';
+                    }
+                    if (field.setCustomValidity) {
+                        field.setCustomValidity('');
+                    }
+                } else {
+                    if (errorDiv) {
+                        errorDiv.style.display = 'none';
+                    }
+                    if (field.setCustomValidity) {
+                        field.setCustomValidity('');
+                    }
+                }
+                return true;
+            }
+
+            function validateRadioGroup(name) {
+                const radios = document.querySelectorAll('input[name="' + name + '"]');
+                radios.forEach(function(radio) {
+                    clearError(radio);
+                });
+                return true;
+            }
+
+            function validateCheckboxGroup(name) {
+                const checkboxes = document.querySelectorAll('input[name="' + name + '"]');
+                checkboxes.forEach(function(checkbox) {
+                    clearError(checkbox);
+                });
+                return true;
+            }
+
+            function validateTextarea(field, minLength, maxLength) {
+                const value = field.value.trim();
+                if (value) {
+                    if (value.length < minLength) {
+                        showFieldError(field, 'El texto debe tener al menos ' + minLength + ' caracteres');
+                        return false;
+                    }
+                    if (value.length > maxLength) {
+                        showFieldError(field, 'El texto no puede exceder ' + maxLength + ' caracteres');
+                        return false;
+                    }
+                }
+                clearError(field);
+                return true;
+            }
+
+            // Validación completa del formulario
+            function validateForm() {
+                let isValid = true;
+                
+                // Validar campos obligatorios
+                const requiredFields = ['currentPosition', 'bio', 'educationLevel', 'location', 'availability'];
+                requiredFields.forEach(function(fieldId) {
+                    const field = document.getElementById(fieldId);
+                    if (field) {
+                        if (!field.value || !field.value.trim()) {
+                            showFieldError(field, 'Este campo es obligatorio');
+                            isValid = false;
+                        } else {
+                            clearError(field);
+                        }
+                    }
+                });
+                
+                // Validar biografía (mínimo 10 caracteres)
+                const bio = document.getElementById('bio');
+                if (bio && bio.value && bio.value.trim()) {
+                    if (!validateTextarea(bio, 10, 1000)) isValid = false;
+                } else if (bio && (!bio.value || !bio.value.trim())) {
+                    showFieldError(bio, 'La biografía es obligatoria (mínimo 10 caracteres)');
+                    isValid = false;
+                }
+                
+                // Validar email (solo si el campo existe y tiene valor)
+                const contactEmail = document.getElementById('contactEmail');
+                if (contactEmail && contactEmail.value && contactEmail.value.trim()) {
+                    if (!validateEmail(contactEmail)) isValid = false;
+                }
+                
+                // Validar teléfono (solo si el campo existe y tiene valor)
+                const contactPhone = document.getElementById('contactPhone');
+                if (contactPhone && contactPhone.value && contactPhone.value.trim()) {
+                    if (!validatePhone(contactPhone)) isValid = false;
+                }
+                
+                // Validar fecha (solo si el campo existe y tiene valor)
+                const birthDate = document.getElementById('birthDate');
+                if (birthDate && birthDate.value) {
+                    if (!validateDate(birthDate)) isValid = false;
+                }
+                
+                // Validar URLs (solo campos que existen y tienen valor)
+                const urlFields = ['linkedinUrl', 'githubUrl', 'portfolioUrl', 'cvUrl'];
+                urlFields.forEach(function(fieldId) {
+                    const field = document.getElementById(fieldId);
+                    if (field && field.value && field.value.trim()) {
+                        if (!validateURL(field)) isValid = false;
+                    }
+                });
+                
+                // Validar números (solo campos que existen y tienen valor)
+                const numberFields = ['yearsOfExperience', 'desiredSalaryMin', 'desiredSalaryMax'];
+                numberFields.forEach(function(fieldId) {
+                    const field = document.getElementById(fieldId);
+                    if (field && field.value && field.value.trim()) {
+                        if (!validateNumber(field)) isValid = false;
+                    }
+                });
+                
+                // Validar rango de salario (solo si ambos campos existen)
+                const salaryMin = document.getElementById('desiredSalaryMin');
+                const salaryMax = document.getElementById('desiredSalaryMax');
+                if (salaryMin && salaryMax) {
+                    if (!validateSalaryRange()) isValid = false;
+                }
+                
+                // Validar archivo (solo si el campo existe y tiene archivo)
+                const cvFile = document.getElementById('cvFile');
+                if (cvFile && cvFile.files && cvFile.files.length > 0) {
+                    if (!validateFile(cvFile)) isValid = false;
+                }
+                
+                if (!isValid) {
+                    showFormError('Por favor, corrige los errores en el formulario antes de enviar');
+                }
+                
+                return isValid;
+            }
+
+            // Funciones auxiliares
+            function isValidEmail(email) {
+                // Validación simple de email sin regex complejo para evitar problemas con Thymeleaf
+                if (!email || email.trim().length === 0) {
+                    return false;
+                }
+                const trimmed = email.trim();
+                // Debe contener exactamente un @
+                const atIndex = trimmed.indexOf('@');
+                if (atIndex <= 0 || atIndex === trimmed.length - 1) {
+                    return false;
+                }
+                // Debe tener al menos un punto después del @
+                const domain = trimmed.substring(atIndex + 1);
+                if (domain.indexOf('.') <= 0 || domain.indexOf('.') === domain.length - 1) {
+                    return false;
+                }
+                // No debe tener espacios
+                if (trimmed.indexOf(' ') !== -1) {
+                    return false;
+                }
+                return true;
+            }
+
+            function isValidPhone(phone) {
+                // Validación simple de teléfono sin regex para evitar problemas con Thymeleaf
+                if (!phone || phone.trim().length === 0) {
+                    return false;
+                }
+                // Eliminar espacios, guiones, paréntesis y puntos manualmente sin regex
+                let cleaned = phone.trim();
+                // Eliminar caracteres no numéricos (excepto + al inicio)
+                let result = '';
+                for (let i = 0; i < cleaned.length; i++) {
+                    const char = cleaned.charAt(i);
+                    if ((char >= '0' && char <= '9') || (i === 0 && char === '+')) {
+                        result += char;
+                    }
+                }
+                cleaned = result;
+                
+                // Debe tener entre 7 y 15 dígitos (puede empezar con +)
+                if (cleaned.length < 7 || cleaned.length > 16) {
+                    return false;
+                }
+                
+                if (cleaned.startsWith('+')) {
+                    cleaned = cleaned.substring(1);
+                    if (cleaned.length < 7 || cleaned.length > 15) {
+                        return false;
+                    }
+                }
+                
+                // Verificar que solo contenga dígitos
+                for (let i = 0; i < cleaned.length; i++) {
+                    const char = cleaned.charAt(i);
+                    if (char < '0' || char > '9') {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            function isValidURL(url) {
+                try {
+                    new URL(url);
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            function showFieldError(field, message) {
+                if (!field) return; // Si el campo no existe, no hacer nada
+                clearError(field);
+                if (field.classList) {
+                    field.classList.add('is-invalid');
+                }
+                if (field.parentNode) {
+                    // Buscar si ya existe un invalid-feedback
+                    const existingError = field.parentNode.querySelector('.invalid-feedback');
+                    if (existingError && existingError.id !== 'locationError') {
+                        existingError.textContent = message;
+                        existingError.style.display = 'block';
+                    } else {
+                        const errorDiv = document.createElement('div');
+                        errorDiv.className = 'invalid-feedback';
+                        errorDiv.textContent = message;
+                        field.parentNode.appendChild(errorDiv);
+                    }
+                }
+            }
+
+            function clearError(field) {
+                if (!field) return; // Si el campo no existe, no hacer nada
+                if (field.classList) {
+                    field.classList.remove('is-invalid');
+                }
+                if (field.parentNode) {
+                    const errorDiv = field.parentNode.querySelector('.invalid-feedback');
+                    if (errorDiv) {
+                        errorDiv.remove();
+                    }
+                }
+            }
+
+            function showFormError(message) {
+                let errorAlert = document.getElementById('formValidationError');
+                if (!errorAlert) {
+                    errorAlert = document.createElement('div');
+                    errorAlert.id = 'formValidationError';
+                    errorAlert.className = 'alert alert-danger alert-dismissible fade show';
+                    errorAlert.setAttribute('role', 'alert');
+                    const form = document.querySelector('form');
+                    form.insertBefore(errorAlert, form.firstChild);
+                }
+                errorAlert.innerHTML = '<i class="fas fa-exclamation-circle me-2"></i>' + message + 
+                    '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
+                errorAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            function updateCharacterCount(field, countId, maxLength) {
+                if (!field || !field.value) return; // Si el campo no existe, no hacer nada
+                
+                let countDiv = document.getElementById(countId);
+                if (!countDiv && field.parentNode) {
+                    countDiv = document.createElement('small');
+                    countDiv.id = countId;
+                    countDiv.className = 'text-muted';
+                    field.parentNode.appendChild(countDiv);
+                }
+                
+                if (countDiv) {
+                    const currentLength = field.value ? field.value.length : 0;
+                    countDiv.textContent = currentLength + ' / ' + maxLength + ' caracteres';
+                    if (currentLength > maxLength) {
+                        countDiv.classList.add('text-danger');
+                        countDiv.classList.remove('text-muted');
+                    } else {
+                        countDiv.classList.remove('text-danger');
+                        countDiv.classList.add('text-muted');
+                    }
+                }
+            }
+            /*]]>*/
+        </script>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6" layout:decorate="~{layout/base}">
+
+<head>
+	<title th:text="${offer.title} + ' - EmpleaConecta'">Detalle de Oferta - EmpleaConecta</title>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<!-- Breadcrumb -->
+		<nav aria-label="breadcrumb" class="bg-light py-2">
+			<div class="container">
+				<ol class="breadcrumb mb-0">
+					<li class="breadcrumb-item"><a href="/">Inicio</a></li>
+					<li class="breadcrumb-item"><a href="/offers">Ofertas</a></li>
+					<li class="breadcrumb-item active" th:text="${offer.title}">Detalle</li>
+				</ol>
+			</div>
+		</nav>
+
+		<section class="py-4">
+			<div class="container">
+				<div class="row">
+					<!-- Main Content -->
+					<div class="col-lg-8">
+						<!-- Offer Header -->
+						<div class="card mb-4">
+							<div class="card-body">
+								<div
+									class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-2 mb-3">
+									<div>
+										<span class="badge bg-primary"
+											th:if="${offer.status == 'PUBLISHED'}">Publicada</span>
+										<span class="badge bg-secondary"
+											th:if="${offer.status == 'DRAFT'}">Borrador</span>
+										<span class="badge bg-dark" th:if="${offer.status == 'CLOSED'}">Cerrada</span>
+										<span class="badge bg-success"
+											th:if="${offer.viewsCount != null and offer.viewsCount > 100}">Popular</span>
+									</div>
+									<small class="text-muted" th:if="${offer.createdAt != null}"
+										th:text="${#temporals.format(offer.createdAt, 'dd/MM/yyyy')}">25/10/2024</small>
+								</div>
+
+								<h1 class="h2 mb-3" th:text="${offer.title}">Título de la oferta</h1>
+
+								<div class="row mb-4">
+									<div class="col-md-6">
+										<p class="mb-2">
+											<i class="fas fa-building text-primary me-2"></i>
+											<strong>Empresa:</strong> <span th:text="${offer.companyName}">Nombre de la
+												empresa</span>
+										</p>
+										<p class="mb-2">
+											<i class="fas fa-map-marker-alt text-primary me-2"></i>
+											<strong>Ubicación:</strong> <span
+												th:text="${offer.location}">Ubicación</span>
+										</p>
+										<p class="mb-2">
+											<i class="fas fa-clock text-primary me-2"></i>
+											<strong>Tipo de contrato:</strong> <span
+												th:text="${offer.contractType}">Tipo de contrato</span>
+										</p>
+									</div>
+									<div class="col-md-6">
+										<p class="mb-2"
+											th:if="${offer.workMode != null and !#strings.isEmpty(offer.workMode)}">
+											<i class="fas fa-laptop text-primary me-2"></i>
+											<strong>Modalidad:</strong> <span
+												th:text="${offer.workMode}">Modalidad</span>
+										</p>
+										<p class="mb-2"
+											th:if="${offer.experienceRequired != null and !#strings.isEmpty(offer.experienceRequired)}">
+											<i class="fas fa-chart-line text-primary me-2"></i>
+											<strong>Experiencia:</strong> <span
+												th:text="${offer.experienceRequired}">Nivel de experiencia</span>
+										</p>
+										<p class="mb-2"
+											th:if="${offer.educationRequired != null and !#strings.isEmpty(offer.educationRequired)}">
+											<i class="fas fa-graduation-cap text-primary me-2"></i>
+											<strong>Educación:</strong> <span th:text="${offer.educationRequired}">Nivel
+												de educación</span>
+										</p>
+										<p class="mb-2" th:if="${offer.salaryMin != null and offer.salaryMax != null}">
+											<i class="fas fa-euro-sign text-primary me-2"></i>
+											<strong>Salario:</strong>
+											<span class="fw-bold text-success"
+												th:text="${#numbers.formatDecimal(offer.salaryMin, 0, 'COMMA', 0, 'POINT')} + '€ - ' + ${#numbers.formatDecimal(offer.salaryMax, 0, 'COMMA', 0, 'POINT')} + '€'">
+												35,000€ - 45,000€
+											</span>
+										</p>
+									</div>
+								</div>
+
+								<div class="mb-4" th:if="${offer.skills != null and !#lists.isEmpty(offer.skills)}">
+									<h5>Habilidades requeridas:</h5>
+									<div class="d-flex flex-wrap gap-2">
+										<span th:each="skill : ${offer.skills}" class="badge bg-primary"
+											th:text="${skill}">Skill</span>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="card mb-4" th:if="${offer.videoUrl != null}">
+							<div class="card-body">
+								<h5 class="mb-3">
+									<i class="fas fa-video me-2 text-danger"></i>Conoce nuestro entorno de trabajo
+								</h5>
+								<div class="ratio ratio-16x9">
+									<video class="w-100 rounded" controls preload="metadata" th:src="${offer.videoUrl}">
+										Tu navegador no soporta la reproducción de video.
+									</video>
+								</div>
+								<small class="text-muted mt-2 d-block">Video promocional de la empresa mostrando el
+									entorno laboral.</small>
+							</div>
+						</div>
+
+						<div class="card mb-4">
+							<div class="card-header">
+								<h5 class="mb-0">Descripción del puesto</h5>
+							</div>
+							<div class="card-body">
+								<div th:if="${offer.description != null and !#strings.isEmpty(offer.description)}"
+									th:utext="${offer.description}">
+									<p>Descripción detallada del puesto de trabajo...</p>
+								</div>
+								<p th:if="${offer.description == null or #strings.isEmpty(offer.description)}"
+									class="text-muted">No hay descripción disponible.</p>
+							</div>
+						</div>
+
+						<div class="card mb-4"
+							th:if="${offer.requirements != null and !#strings.isEmpty(offer.requirements)}">
+							<div class="card-header">
+								<h5 class="mb-0">Requisitos</h5>
+							</div>
+							<div class="card-body">
+								<div th:utext="${offer.requirements}">
+									<ul>
+										<li>Experiencia mínima de 2 años en desarrollo Java</li>
+										<li>Conocimientos en Spring Framework</li>
+										<li>Experiencia con bases de datos relacionales</li>
+									</ul>
+								</div>
+							</div>
+						</div>
+
+						<div class="card mb-4"
+							th:if="${offer.responsibilities != null and !#strings.isEmpty(offer.responsibilities)}">
+							<div class="card-header">
+								<h5 class="mb-0">Responsabilidades</h5>
+							</div>
+							<div class="card-body">
+								<div th:utext="${offer.responsibilities}">
+									<ul>
+										<li>Desarrollo de postulaciones web con Java y Spring Boot</li>
+										<li>Colaboración en el diseño de arquitecturas escalables</li>
+										<li>Participación en code reviews y mejoras continuas</li>
+									</ul>
+								</div>
+							</div>
+						</div>
+
+						<div class="card mb-4"
+							th:if="${offer.companyName != null and !#strings.isEmpty(offer.companyName)}">
+							<div class="card-header">
+								<h5 class="mb-0">Sobre la empresa</h5>
+							</div>
+							<div class="card-body">
+								<h6 th:text="${offer.companyName}">Nombre de la empresa</h6>
+								<p class="text-muted">
+									Para más información sobre esta empresa, visita su perfil.
+								</p>
+							</div>
+						</div>
+
+						<div class="card mb-4" th:if="${offer.benefits != null and !#strings.isEmpty(offer.benefits)}">
+							<div class="card-header">
+								<h5 class="mb-0">Beneficios</h5>
+							</div>
+							<div class="card-body">
+								<div th:utext="${offer.benefits}">
+									<ul>
+										<li>Seguro médico privado</li>
+										<li>Flexibilidad horaria</li>
+										<li>Formación continua</li>
+										<li>Ambiente de trabajo dinámico</li>
+									</ul>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-lg-4">
+						<!-- Apply Button -->
+						<div class="card mb-4">
+							<div class="card-body text-center">
+								<div sec:authorize="!isAuthenticated()">
+									<p class="text-muted mb-3">Para postular a esta oferta necesitas estar registrado
+									</p>
+									<a href="/auth/login" class="btn btn-primary btn-lg w-100 mb-2">
+										<i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+									</a>
+									<a href="/auth/register" class="btn btn-outline-primary btn-lg w-100">
+										<i class="fas fa-user-plus me-2"></i>Registrarse
+									</a>
+								</div>
+								<div sec:authorize="hasRole('CANDIDATE')">
+									<div th:if="${hasApplied != null and hasApplied}">
+										<div class="alert alert-info mb-3">
+											<i class="fas fa-check-circle me-2"></i>
+											<strong>Ya has postulado a esta oferta</strong>
+										</div>
+										<a href="/applications/my" class="btn btn-outline-info btn-lg w-100">
+											<i class="fas fa-list me-2"></i>Ver Mis Postulaciones
+										</a>
+									</div>
+									<div th:if="${hasApplied == null or !hasApplied}">
+										<a th:href="@{/offers/{id}/apply(id=${offer.id})}"
+											class="btn btn-success btn-lg w-100 mb-2">
+											<i class="fas fa-paper-plane me-2"></i>Postular a esta oferta
+										</a>
+										<p class="text-muted small">Tu perfil será enviado a la empresa</p>
+									</div>
+								</div>
+								<div sec:authorize="hasRole('COMPANY')">
+									<p class="text-muted">Esta es una oferta de otra empresa</p>
+								</div>
+							</div>
+						</div>
+
+						<div class="card mb-4">
+							<div class="card-header">
+								<h5 class="mb-0">Compartir</h5>
+							</div>
+							<div class="card-body">
+								<div class="d-flex gap-2">
+									<a href="#" class="btn btn-outline-primary btn-sm">
+										<i class="fab fa-linkedin"></i>
+									</a>
+									<a href="#" class="btn btn-outline-info btn-sm">
+										<i class="fab fa-twitter"></i>
+									</a>
+									<a href="#" class="btn btn-outline-success btn-sm">
+										<i class="fab fa-whatsapp"></i>
+									</a>
+									<a href="#" class="btn btn-outline-secondary btn-sm">
+										<i class="fas fa-link"></i>
+									</a>
+								</div>
+							</div>
+						</div>
+
+						<div class="card">
+							<div class="card-header">
+								<h5 class="mb-0">Ofertas similares</h5>
+							</div>
+							<div class="card-body">
+								<div class="d-flex flex-column gap-3">
+									<!-- Similar Offer 1 -->
+									<div class="border-bottom pb-3">
+										<h6 class="mb-1">
+											<a href="/offers/2" class="text-decoration-none">Desarrollador Java
+												Senior</a>
+										</h6>
+										<p class="text-muted small mb-1">TechCorp • Madrid</p>
+										<span class="text-success small fw-bold">40,000€ - 50,000€</span>
+									</div>
+
+									<div class="border-bottom pb-3">
+										<h6 class="mb-1">
+											<a href="/offers/3" class="text-decoration-none">Full Stack Developer</a>
+										</h6>
+										<p class="text-muted small mb-1">StartupXYZ • Barcelona</p>
+										<span class="text-success small fw-bold">30,000€ - 40,000€</span>
+									</div>
+
+									<div>
+										<h6 class="mb-1">
+											<a href="/offers/4" class="text-decoration-none">Java Backend Developer</a>
+										</h6>
+										<p class="text-muted small mb-1">Enterprise Ltd • Valencia</p>
+										<span class="text-success small fw-bold">35,000€ - 45,000€</span>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</body>
+
+</html>

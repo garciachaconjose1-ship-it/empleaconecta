@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6" layout:decorate="~{layout/base}">
+
+<head>
+	<title th:text="${pageTitle} + ' - EmpleaConecta'">Resultados - EmpleaConecta</title>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<!-- Breadcrumb -->
+		<nav aria-label="breadcrumb" class="bg-light py-2">
+			<div class="container">
+				<ol class="breadcrumb mb-0">
+					<li class="breadcrumb-item"><a href="/">Inicio</a></li>
+					<li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+					<li class="breadcrumb-item"><a href="/admin/surveys">Cuestionarios</a></li>
+					<li class="breadcrumb-item active">Resultados</li>
+				</ol>
+			</div>
+		</nav>
+
+		<section class="py-5">
+			<div class="container">
+				<div class="row mb-4">
+					<div class="col-12">
+						<div class="d-flex justify-content-between align-items-center">
+							<h1 class="display-5 fw-bold mb-0">
+								<i class="fas fa-chart-bar me-2 text-success"></i>
+								Resultados: <span th:text="${survey.title}">Título</span>
+							</h1>
+							<a th:href="@{/admin/surveys/{id}(id=${survey.id})}" class="btn btn-secondary">
+								<i class="fas fa-arrow-left me-2"></i>Volver
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<!-- Estadísticas de respuestas -->
+				<div class="row mb-4">
+					<div class="col-md-4 mb-3">
+						<div class="card border-0 shadow-sm">
+							<div class="card-body text-center">
+								<i class="fas fa-users fa-2x text-primary mb-2"></i>
+								<h4 class="mb-0" th:text="${statistics.totalResponses}">0</h4>
+								<small class="text-muted">Total de Respuestas</small>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 mb-3">
+						<div class="card border-0 shadow-sm">
+							<div class="card-body text-center">
+								<i class="fas fa-question-circle fa-2x text-info mb-2"></i>
+								<h4 class="mb-0" th:text="${statistics.totalQuestions}">0</h4>
+								<small class="text-muted">Total de Preguntas</small>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 mb-3">
+						<div class="card border-0 shadow-sm">
+							<div class="card-body text-center">
+								<i class="fas fa-percentage fa-2x text-success mb-2"></i>
+								<h4 class="mb-0"
+									th:text="${statistics.totalResponses > 0 ? (statistics.totalResponses * 100 / statistics.totalQuestions) : 0}">
+									0</h4>
+								<small class="text-muted">Tasa de Respuesta</small>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Análisis de preguntas -->
+				<div class="card shadow-sm mb-4" th:if="${statistics.questionStats != null}">
+					<div class="card-header bg-success text-white">
+						<h5 class="mb-0">Análisis por Pregunta</h5>
+					</div>
+					<div class="card-body">
+						<div th:each="questionStat : ${statistics.questionStats}" class="mb-4 pb-4 border-bottom">
+							<h6 class="mb-3" th:text="${questionStat['question']}">Pregunta</h6>
+							<p class="text-muted small mb-2">
+								Tipo: <span th:text="${questionStat['type']}">Tipo</span> |
+								Respuestas: <span th:text="${questionStat['totalAnswers']}">0</span>
+							</p>
+
+							<!-- Escala -->
+							<div th:if="${questionStat['type'] == 'SCALE' and questionStat['average'] != null}">
+								<div class="row">
+									<div class="col-md-4">
+										<strong>Promedio:</strong> <span th:text="${questionStat['average']}">0</span>
+									</div>
+									<div class="col-md-4">
+										<strong>Mínimo:</strong> <span th:text="${questionStat['min']}">0</span>
+									</div>
+									<div class="col-md-4">
+										<strong>Máximo:</strong> <span th:text="${questionStat['max']}">0</span>
+									</div>
+								</div>
+							</div>
+
+							<!-- Opción múltiple  -->
+							<div th:if="${questionStat['distribution'] != null}">
+								<strong>Distribución:</strong>
+								<ul class="list-unstyled mt-2">
+									<li th:each="entry : ${questionStat['distribution']}">
+										<span th:text="${entry.key}">Opción</span>:
+										<span class="badge bg-primary" th:text="${entry.value}">0</span>
+									</li>
+								</ul>
+							</div>
+
+							<!-- Ejemplos de respuestas-->
+							<div th:if="${questionStat['sampleAnswers'] != null}">
+								<strong>Ejemplos de respuestas:</strong>
+								<ul class="mt-2">
+									<li th:each="answer : ${questionStat['sampleAnswers']}" th:text="${answer}">
+										Respuesta</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Respuestas individuales -->
+				<div class="card shadow-sm">
+					<div class="card-header bg-info text-white">
+						<h5 class="mb-0">Respuestas Individuales</h5>
+					</div>
+					<div class="card-body">
+						<div th:if="${responses == null or #lists.isEmpty(responses)}" class="text-center py-5">
+							<i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+							<p class="text-muted">No hay respuestas aún</p>
+						</div>
+						<div th:if="${responses != null and !#lists.isEmpty(responses)}" class="table-responsive">
+							<table class="table table-hover">
+								<thead>
+									<tr>
+										<th>Usuario</th>
+										<th>Fecha</th>
+										<th>Acciones</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="response : ${responses}">
+										<td>
+											<span th:if="${response.user != null}"
+												th:text="${response.user.email}">Usuario</span>
+											<span th:if="${response.user == null}" class="text-muted">Anónimo</span>
+										</td>
+										<td>
+											<small
+												th:text="${#temporals.format(response.createdAt, 'dd/MM/yyyy HH:mm')}">Fecha</small>
+										</td>
+										<td>
+											<button class="btn btn-sm btn-info" th:data-response-id="${response.id}"
+												th:data-responses-json="${response.responses}"
+												onclick="showResponse(this)">
+												<i class="fas fa-eye"></i> Ver
+											</button>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<div class="modal fade" id="responseModal" tabindex="-1" aria-labelledby="responseModalLabel"
+			aria-hidden="true">
+			<div class="modal-dialog modal-lg">
+				<div class="modal-content">
+					<div class="modal-header bg-info text-white">
+						<h5 class="modal-title" id="responseModalLabel">
+							<i class="fas fa-clipboard-check me-2"></i>Respuesta Individual
+						</h5>
+						<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+							aria-label="Close"></button>
+					</div>
+					<div class="modal-body" id="responseModalBody">
+						<p class="text-muted">Cargando respuesta...</p>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<th:block layout:fragment="scripts-extra">
+		<script th:inline="javascript">
+			// Datos de preguntas disponibles en el servidor
+			const questions = /*[[${questions}]]*/[];
+			/**
+			 * Muestra en un modal la respuesta individual seleccionada,
+			 * mapeando las claves del JSON de respuestas con las preguntas del cuestionario.
+			 */
+			function showResponse(button) {
+				const responseId = button.getAttribute('data-response-id');
+				const responsesJson = button.getAttribute('data-responses-json');
+
+				if (!responsesJson) {
+					console.error('No se encontraron datos de respuesta');
+					return;
+				}
+
+				try {
+					const responses = JSON.parse(responsesJson);
+					const modalBody = document.getElementById('responseModalBody');
+
+					if (!modalBody) {
+						console.error('No se encontró el elemento modalBody');
+						return;
+					}
+
+					let html = '<div class="list-group">';
+
+					// Recorre las preguntas conocidas y construye la vista de respuesta por pregunta
+					if (questions && questions.length > 0) {
+						questions.forEach((question, index) => {
+							const questionId = question.id || ('q' + (index + 1));
+							const answer = responses[questionId];
+
+							html += '<div class="list-group-item">';
+							html += '<h6 class="mb-2">';
+							html += '<span class="badge bg-primary me-2">' + (index + 1) + '</span>';
+							html += (question.question || 'Pregunta ' + (index + 1));
+							html += '</h6>';
+
+							if (answer !== undefined && answer !== null && answer !== '') {
+								if (question.type === 'SCALE') {
+									html += '<p class="mb-0"><strong>Respuesta:</strong> <span class="badge bg-info">' + answer + '</span>';
+									if (question.minValue !== undefined && question.maxValue !== undefined) {
+										html += ' (Escala: ' + question.minValue + '-' + question.maxValue + ')';
+									}
+									html += '</p>';
+								} else if (question.type === 'MULTIPLE_CHOICE' || question.type === 'YES_NO') {
+									html += '<p class="mb-0"><strong>Respuesta:</strong> <span class="badge bg-success">' + answer + '</span></p>';
+								} else {
+									html += '<p class="mb-0"><strong>Respuesta:</strong> ' + escapeHtml(answer) + '</p>';
+								}
+							} else {
+								html += '<p class="mb-0 text-muted"><em>Sin respuesta</em></p>';
+							}
+
+							html += '</div>';
+						});
+					} else {
+						// Si no hay preguntas, mostrar las respuestas directamente
+						html += '<div class="list-group-item">';
+						html += '<p class="text-muted">No hay preguntas disponibles para mostrar.</p>';
+						html += '<pre class="bg-light p-3 rounded">' + escapeHtml(JSON.stringify(responses, null, 2)) + '</pre>';
+						html += '</div>';
+					}
+
+					html += '</div>';
+					modalBody.innerHTML = html;
+
+					// Mostrar modal
+					const modalElement = document.getElementById('responseModal');
+					if (modalElement) {
+						const modal = new bootstrap.Modal(modalElement);
+						modal.show();
+					} else {
+						console.error('No se encontró el elemento responseModal');
+					}
+				} catch (error) {
+					console.error('Error al parsear respuestas:', error);
+					const modalBody = document.getElementById('responseModalBody');
+					if (modalBody) {
+						modalBody.innerHTML =
+							'<div class="alert alert-danger">Error al cargar la respuesta: ' + escapeHtml(error.message) + '</div>';
+						const modalElement = document.getElementById('responseModal');
+						if (modalElement) {
+							const modal = new bootstrap.Modal(modalElement);
+							modal.show();
+						}
+					}
+				}
+			}
+			/**
+			 * Escapa caracteres especiales para evitar inyección HTML
+			 * al imprimir texto libre dentro del DOM.
+			 */
+			function escapeHtml(text) {
+				if (text === null || text === undefined) return '';
+				const map = {
+					'&': '&amp;',
+					'<': '&lt;',
+					'>': '&gt;',
+					'"': '&quot;',
+					"'": '&#039;'
+				};
+				return String(text).replace(/[&<>"']/g, m => map[m]);
+			}
+		</script>
+	</th:block>
+</body>
+
+</html>

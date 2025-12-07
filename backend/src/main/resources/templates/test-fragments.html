@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <title>Test Layout Simple - EmpleaConecta</title>
+</head>
+<body>
+    <div th:replace="~{layout/simple}">
+        <div th:fragment="content">
+            <div class="container py-5">
+                <h1 class="mb-4">✅ Test Layout Simple con Fragments</h1>
+                
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    ¡Layout con fragments funcionando correctamente!
+                </div>
+                
+                <h2 class="mb-3">Test de Offer Card</h2>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div th:replace="~{fragments/offer-card :: offer-card(${testOffer})}"></div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h3>Test de estilos personalizados:</h3>
+                    <p class="text-primary">Este texto debería ser azul (CSS custom funcionando)</p>
+                    <div class="card dashboard-card">
+                        <div class="card-body">
+                            <h5 class="card-title">Card con estilo personalizado</h5>
+                            <p class="card-text">Esta card tiene el estilo dashboard-card postulado.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{layout/base}">
+<head>
+    <title th:text="${pageTitle} + ' - EmpleaConecta'">Formulario de Contacto - EmpleaConecta</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="bg-light py-2">
+            <div class="container">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="/admin/contact-forms">Formularios de Contacto</a></li>
+                    <li class="breadcrumb-item active">Detalle</li>
+                </ol>
+            </div>
+        </nav>
+
+        <section class="py-5">
+            <div class="container">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                            <h1 class="display-5 fw-bold mb-0">
+                                <i class="fas fa-envelope me-2 text-primary"></i>Formulario de Contacto #<span th:text="${contactForm.id}">1</span>
+                            </h1>
+                            <a th:href="@{/admin/contact-forms}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Volver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mensaje de éxito/error -->
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div class="row">
+                    <!-- Left Column - Form Details -->
+                    <div class="col-lg-8">
+                        <!-- Contact Information -->
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>Información de Contacto
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Nombre</label>
+                                        <p class="form-control-plaintext" th:text="${contactForm.name}">Nombre</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Email</label>
+                                        <p class="form-control-plaintext">
+                                            <a th:href="'mailto:' + ${contactForm.email}" th:text="${contactForm.email}">email@ejemplo.com</a>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Tipo</label>
+                                        <p class="form-control-plaintext">
+                                            <span class="badge" 
+                                                  th:classappend="${contactForm.type == 'CANDIDATE'} ? 'bg-primary' : 
+                                                                  (${contactForm.type == 'COMPANY'} ? 'bg-warning text-dark' : 'bg-secondary')"
+                                                  th:text="${contactForm.type == 'CANDIDATE'} ? 'Candidato' : 
+                                                           (${contactForm.type == 'COMPANY'} ? 'Empresa' : 'Anónimo')">
+                                                Tipo
+                                            </span>
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Usuario</label>
+                                        <p class="form-control-plaintext">
+                                            <span th:if="${contactForm.user != null}" class="badge bg-info">
+                                                <i class="fas fa-user-check me-1"></i>
+                                                <span th:text="${contactForm.user.email}">Usuario</span>
+                                            </span>
+                                            <span th:if="${contactForm.user == null}" class="text-muted">
+                                                No registrado
+                                            </span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Fecha de Envío</label>
+                                        <p class="form-control-plaintext" 
+                                           th:text="${#temporals.format(contactForm.createdAt, 'dd/MM/yyyy HH:mm')}">
+                                            Fecha
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6" th:if="${contactForm.respondedAt != null}">
+                                        <label class="form-label fw-bold">Fecha de Respuesta</label>
+                                        <p class="form-control-plaintext" 
+                                           th:text="${#temporals.format(contactForm.respondedAt, 'dd/MM/yyyy HH:mm')}">
+                                            Fecha
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mensaje-->
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-comment-alt me-2"></i>Mensaje
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Asunto</label>
+                                    <p class="form-control-plaintext" th:text="${contactForm.subject}">Asunto</p>
+                                </div>
+                                <div>
+                                    <label class="form-label fw-bold">Mensaje</label>
+                                    <div class="p-3 bg-light rounded">
+                                        <p class="mb-0" style="white-space: pre-wrap;" th:text="${contactForm.message}">Mensaje</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Respuesta al usuario -->
+                    <div class="col-lg-4">
+                        <div class="card shadow-sm mb-4 border-success">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-reply me-2"></i>Responder al Usuario
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <form th:action="@{/admin/contact-forms/{id}/respond(id=${contactForm.id})}" 
+                                      method="post">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <div class="mb-3">
+                                        <label for="responseMessage" class="form-label">
+                                            <i class="fas fa-comment-alt me-2"></i>Mensaje de Respuesta *
+                                        </label>
+                                        <textarea class="form-control" 
+                                                  id="responseMessage" 
+                                                  name="responseMessage" 
+                                                  rows="6"
+                                                  placeholder="Escribe tu respuesta al usuario aquí..."
+                                                  required></textarea>
+                                        <div class="form-text">
+                                            Este mensaje se enviará por email al usuario: <strong th:text="${contactForm.email}">email@ejemplo.com</strong>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="responseAdminNotes" class="form-label">
+                                            <i class="fas fa-sticky-note me-2"></i>Notas Administrativas (opcional)
+                                        </label>
+                                        <textarea class="form-control" 
+                                                  id="responseAdminNotes" 
+                                                  name="adminNotes" 
+                                                  rows="3"
+                                                  placeholder="Notas internas sobre esta respuesta..."></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="fas fa-paper-plane me-2"></i>Enviar Respuesta
+                                    </button>
+                                    <div class="alert alert-info mt-3 mb-0">
+                                        <small>
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            Al enviar la respuesta, el estado se actualizará automáticamente a "Respondido".
+                                        </small>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Gestión de estado -->
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header bg-warning text-dark">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-tasks me-2"></i>Gestión de Estado
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Estado Actual</label>
+                                    <p>
+                                        <span class="badge fs-6" 
+                                              th:classappend="${contactForm.status == 'PENDING'} ? 'bg-warning text-dark' : 
+                                                              (${contactForm.status == 'READ'} ? 'bg-info' : 
+                                                              (${contactForm.status == 'RESPONDED'} ? 'bg-success' : 'bg-secondary'))"
+                                              th:text="${contactForm.status == 'PENDING'} ? 'Pendiente' : 
+                                                       (${contactForm.status == 'READ'} ? 'Leído' : 
+                                                       (${contactForm.status == 'RESPONDED'} ? 'Respondido' : 'Archivado'))">
+                                            Estado
+                                        </span>
+                                    </p>
+                                </div>
+
+                                <!-- Actualizar estado -->
+                                <form th:action="@{/admin/contact-forms/{id}/status(id=${contactForm.id})}" 
+                                      method="post" 
+                                      class="mb-3">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <div class="mb-3">
+                                        <label for="status" class="form-label">Cambiar Estado</label>
+                                        <select class="form-select" id="status" name="status" required>
+                                            <option value="PENDING" th:selected="${contactForm.status == 'PENDING'}">Pendiente</option>
+                                            <option value="READ" th:selected="${contactForm.status == 'READ'}">Leído</option>
+                                            <option value="RESPONDED" th:selected="${contactForm.status == 'RESPONDED'}">Respondido</option>
+                                            <option value="ARCHIVED" th:selected="${contactForm.status == 'ARCHIVED'}">Archivado</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="adminNotes" class="form-label">Notas Administrativas</label>
+                                        <textarea class="form-control" 
+                                                  id="adminNotes" 
+                                                  name="adminNotes" 
+                                                  rows="4"
+                                                  placeholder="Notas internas sobre este formulario..."
+                                                  th:text="${contactForm.adminNotes}"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-save me-2"></i>Actualizar Estado
+                                    </button>
+                                </form>
+
+                                <!-- Borrado -->
+                                <form th:action="@{/admin/contact-forms/{id}/delete(id=${contactForm.id})}" 
+                                      method="post" 
+                                      onsubmit="return confirm('¿Estás seguro de que deseas eliminar este formulario? Esta acción no se puede deshacer.');">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="submit" class="btn btn-danger w-100">
+                                        <i class="fas fa-trash me-2"></i>Eliminar Formulario
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Notas informativas -->
+                        <div class="card shadow-sm" th:if="${contactForm.adminNotes != null and !#strings.isEmpty(contactForm.adminNotes)}">
+                            <div class="card-header bg-secondary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-sticky-note me-2"></i>Notas Administrativas
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-0" style="white-space: pre-wrap;" th:text="${contactForm.adminNotes}">Notas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<body>
+    <footer th:fragment="footer" class="footer bg-dark text-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5 class="mb-3">
+                        <a th:href="@{/}" class="text-light text-decoration-none">
+                            <i class="fas fa-briefcase me-2"></i>EmpleaConecta
+                        </a>
+                    </h5>
+                    <p class="text-light" style="opacity: 0.9;">
+                        Tu plataforma de empleo donde conectamos talento con oportunidades. 
+                        Encuentra el trabajo de tus sueños o el candidato perfecto.
+                    </p>
+                    <div class="social-links">
+                        <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="text-light me-3" title="Facebook">
+                            <i class="fab fa-facebook fa-lg"></i>
+                        </a>
+                        <a href="https://www.twitter.com" target="_blank" rel="noopener noreferrer" class="text-light me-3" title="Twitter">
+                            <i class="fab fa-twitter fa-lg"></i>
+                        </a>
+                        <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" class="text-light me-3" title="LinkedIn">
+                            <i class="fab fa-linkedin fa-lg"></i>
+                        </a>
+                        <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="text-light" title="Instagram">
+                            <i class="fab fa-instagram fa-lg"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Enlaces rápidos - Solo para usuarios autenticados -->
+                <div class="col-md-4 mb-3" sec:authorize="isAuthenticated()">
+                    <h5 class="mb-3 text-light">Enlaces Rápidos</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <a th:href="@{/dashboard}" class="text-light text-decoration-none">
+                                <i class="fas fa-angle-right me-2"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a th:href="@{/offers}" class="text-light text-decoration-none">
+                                <i class="fas fa-angle-right me-2"></i>Buscar Ofertas
+                            </a>
+                        </li>
+                        <li class="mb-2" sec:authorize="hasRole('CANDIDATE')">
+                            <a th:href="@{/profile/candidate}" class="text-light text-decoration-none">
+                                <i class="fas fa-angle-right me-2"></i>Mi Perfil
+                            </a>
+                        </li>
+                        <li class="mb-2" sec:authorize="hasRole('COMPANY')">
+                            <a th:href="@{/companies/my}" class="text-light text-decoration-none">
+                                <i class="fas fa-angle-right me-2"></i>Mis Empresas
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a th:href="@{/surveys}" class="text-light text-decoration-none">
+                                <i class="fas fa-angle-right me-2"></i>Encuestas
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <h5 class="mb-3 text-light">Contacto</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2 text-light">
+                            <i class="fas fa-map-marker-alt me-2"></i>
+                            Madrid, España
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-envelope me-2 text-light"></i>
+                            <a th:href="@{/contact}" class="text-light text-decoration-none">contacto@empleaconecta.com</a>
+                        </li>
+                        <li class="mb-2 text-light">
+                            <i class="fas fa-phone me-2"></i>
+                            +34 900 123 456
+                        </li>
+                        <li class="mb-2 text-light">
+                            <i class="fas fa-clock me-2"></i>
+                            Lun - Vie: 9:00 - 18:00
+                        </li>
+                        <li class="mb-2 mt-3">
+                            <a th:href="@{/contact}" class="text-light text-decoration-none">
+                                <i class="fas fa-envelope me-2"></i>Formulario de Contacto
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <hr class="my-3 bg-secondary">
+            
+            <!-- Copyright -->
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    <small class="text-light" style="opacity: 0.8;">
+                        &copy; <span th:text="${#dates.year(#dates.createNow())}">2024</span> EmpleaConecta. 
+                        Todos los derechos reservados.
+                    </small>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <small>
+                        <a href="#" class="text-light text-decoration-none me-3">Privacidad</a>
+                        <a href="#" class="text-light text-decoration-none me-3">Términos</a>
+                        <a href="#" class="text-light text-decoration-none">Cookies</a>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
+

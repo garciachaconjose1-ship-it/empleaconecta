@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Cuestionarios de Satisfacción - EmpleaConecta</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <section class="py-5">
+            <div class="container">
+                <div class="text-center mb-5">
+                    <h1 class="display-5 fw-bold mb-3">
+                        <i class="fas fa-clipboard-check me-2 text-primary"></i>Cuestionarios de Satisfacción
+                    </h1>
+                    <p class="lead text-muted">
+                        Tu opinión es importante para nosotros. Ayúdanos a mejorar EmpleaConecta participando en nuestros cuestionarios.
+                    </p>
+                </div>
+
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div th:if="${surveys == null or #lists.isEmpty(surveys)}" class="text-center py-5">
+                    <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No hay cuestionarios disponibles en este momento.</p>
+                </div>
+
+                <div th:if="${surveys != null and !#lists.isEmpty(surveys)}" class="row">
+                    <div th:each="survey : ${surveys}" class="col-md-6 mb-4">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-poll me-2"></i>
+                                    <span th:text="${survey.title}">Título del Cuestionario</span>
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted" th:if="${survey.description != null}" th:text="${survey.description}">
+                                    Descripción del cuestionario
+                                </p>
+                                <div class="mb-3">
+                                    <span class="badge" 
+                                          th:classappend="${survey.targetType == 'CANDIDATE'} ? 'bg-info' : 
+                                                          (${survey.targetType == 'COMPANY'} ? 'bg-warning text-dark' : 'bg-secondary')"
+                                          th:text="${survey.targetType == 'CANDIDATE'} ? 'Para Candidatos' : 
+                                                   (${survey.targetType == 'COMPANY'} ? 'Para Empresas' : 'Para Todos')">
+                                        Tipo
+                                    </span>
+                                </div>
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    Creado: <span th:text="${#temporals.format(survey.createdAt, 'dd/MM/yyyy')}">Fecha</span>
+                                </small>
+                            </div>
+                            <div class="card-footer bg-light">
+                                <a th:href="@{/surveys/{id}(id=${survey.id})}" class="btn btn-primary w-100">
+                                    <i class="fas fa-edit me-2"></i>Responder Cuestionario
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,19 @@
+/* ========================================
+   Estilos encuestas Admin - EmpleaConecta
+   ======================================== */
+
+.question-item {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background-color: #f8f9fa;
+}
+
+.question-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+

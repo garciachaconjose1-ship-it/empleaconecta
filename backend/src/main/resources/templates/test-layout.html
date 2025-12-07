@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title th:text="${pageTitle != null ? pageTitle + ' - EmpleaConecta' : 'EmpleaConecta - Tu portal de empleo'}">EmpleaConecta</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="container py-5">
+            <h1 class="mb-4">Test de Layout con Thymeleaf</h1>
+            
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle me-2"></i>
+                ¡Layout con Thymeleaf funcionando correctamente!
+            </div>
+            
+            <h2 class="mb-3">Test de Offer Card</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <div th:replace="~{fragments/offer-card :: offer-card(${testOffer})}"></div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <h3>Test de estilos personalizados:</h3>
+                <p class="text-primary">Este texto debería ser azul (CSS custom funcionando)</p>
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Card con estilo personalizado</h5>
+                        <p class="card-text">Esta card tiene el estilo dashboard-card postulado.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

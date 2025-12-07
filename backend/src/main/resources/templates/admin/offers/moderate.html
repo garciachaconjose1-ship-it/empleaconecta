@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{layout/base}">
+<head>
+    <title th:text="${offer.title} + ' - Moderar'">Moderar Oferta - EmpleaConecta</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="bg-light py-2">
+            <div class="container">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="/admin/offers">Moderación de Ofertas</a></li>
+                    <li class="breadcrumb-item active">Moderar</li>
+                </ol>
+            </div>
+        </nav>
+
+        <section class="py-5">
+            <div class="container">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h1 class="display-5 fw-bold mb-0">
+                                <i class="fas fa-gavel me-2 text-warning"></i>Moderar Oferta
+                            </h1>
+                            <a href="/admin/offers" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Volver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mensaje de éxtio/error -->
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div class="row">
+                    <!-- Main Content -->
+                    <div class="col-lg-8">
+                        <!-- Offer Header -->
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <span class="badge fs-6" 
+                                              th:classappend="${offer.status == 'PUBLISHED'} ? 'bg-success' : 
+                                                              (${offer.status == 'DRAFT'} ? 'bg-secondary' : 
+                                                               (${offer.status == 'REJECTED'} ? 'bg-danger' : 'bg-dark'))"
+                                              th:text="${offer.status == 'PUBLISHED'} ? 'Publicada' : 
+                                                       (${offer.status == 'DRAFT'} ? 'Borrador' : 
+                                                        (${offer.status == 'REJECTED'} ? 'Rechazada' : 'Cerrada'))">
+                                            Estado
+                                        </span>
+                                    </div>
+                                    <small class="text-muted" th:if="${offer.createdAt != null}" 
+                                           th:text="${#temporals.format(offer.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2024</small>
+                                </div>
+                                
+                                <h1 class="h2 mb-3" th:text="${offer.title}">Título de la oferta</h1>
+                                
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <p class="mb-2">
+                                            <i class="fas fa-building text-primary me-2"></i>
+                                            <strong>Empresa:</strong> <span th:text="${offer.company.name}">Nombre de la empresa</span>
+                                        </p>
+                                        <p class="mb-2" th:if="${offer.location != null}">
+                                            <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                            <strong>Ubicación:</strong> <span th:text="${offer.location}">Ubicación</span>
+                                        </p>
+                                        <p class="mb-2" th:if="${offer.contractType != null}">
+                                            <i class="fas fa-clock text-primary me-2"></i>
+                                            <strong>Tipo de contrato:</strong> <span th:text="${offer.contractType}">Tipo de contrato</span>
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-2" th:if="${offer.workMode != null}">
+                                            <i class="fas fa-laptop text-primary me-2"></i>
+                                            <strong>Modalidad:</strong> <span th:text="${offer.workMode}">Modalidad</span>
+                                        </p>
+                                        <p class="mb-2" th:if="${offer.experienceRequired != null}">
+                                            <i class="fas fa-chart-line text-primary me-2"></i>
+                                            <strong>Experiencia:</strong> <span th:text="${offer.experienceRequired}">Nivel de experiencia</span>
+                                        </p>
+                                        <p class="mb-2" th:if="${offer.salaryMin != null and offer.salaryMax != null}">
+                                            <i class="fas fa-euro-sign text-primary me-2"></i>
+                                            <strong>Salario:</strong> 
+                                            <span class="fw-bold text-success" 
+                                                  th:text="${#numbers.formatDecimal(offer.salaryMin, 0, 'COMMA', 0, 'POINT')} + '€ - ' + ${#numbers.formatDecimal(offer.salaryMax, 0, 'COMMA', 0, 'POINT')} + '€'">
+                                                  35,000€ - 45,000€
+                                              </span>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Habilidades -->
+                                <div class="mb-4" th:if="${offer.skills != null and !#sets.isEmpty(offer.skills)}">
+                                    <h5>Habilidades requeridas:</h5>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <span th:each="skill : ${offer.skills}" 
+                                              class="badge bg-primary" 
+                                              th:text="${skill.name}">Skill</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Descripción del puesto -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">Descripción del puesto</h5>
+                            </div>
+                            <div class="card-body">
+                                <div th:if="${offer.description != null and !#strings.isEmpty(offer.description)}" th:utext="${offer.description}">
+                                    <p>Descripción detallada del puesto de trabajo...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Requisitos -->
+                        <div class="card mb-4" th:if="${offer.requirements != null and !#strings.isEmpty(offer.requirements)}">
+                            <div class="card-header">
+                                <h5 class="mb-0">Requisitos</h5>
+                            </div>
+                            <div class="card-body">
+                                <div th:utext="${offer.requirements}"></div>
+                            </div>
+                        </div>
+
+                        <!-- Responsabilidades -->
+                        <div class="card mb-4" th:if="${offer.responsibilities != null and !#strings.isEmpty(offer.responsibilities)}">
+                            <div class="card-header">
+                                <h5 class="mb-0">Responsabilidades</h5>
+                            </div>
+                            <div class="card-body">
+                                <div th:utext="${offer.responsibilities}"></div>
+                            </div>
+                        </div>
+
+                        <!-- Beneficios -->
+                        <div class="card mb-4" th:if="${offer.benefits != null and !#strings.isEmpty(offer.benefits)}">
+                            <div class="card-header">
+                                <h5 class="mb-0">Beneficios</h5>
+                            </div>
+                            <div class="card-body">
+                                <div th:utext="${offer.benefits}"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accones de moderación -->
+                    <div class="col-lg-4">
+                        <!-- Status Actions -->
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header bg-warning text-dark">
+                                <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Acciones de Moderación</h5>
+                            </div>
+                            <div class="card-body">
+                                <!-- Botón de aprobar -->
+                                <form th:action="@{/admin/offers/{id}/approve(id=${offer.id})}" 
+                                      method="post" 
+                                      class="mb-3"
+                                      th:if="${offer.status != 'PUBLISHED'}">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="fas fa-check me-2"></i>Aprobar y Publicar
+                                    </button>
+                                </form>
+
+                                <!-- Botón de rechazo -->
+                                <form th:action="@{/admin/offers/{id}/reject(id=${offer.id})}" 
+                                      method="post" 
+                                      class="mb-3 reject-form"
+                                      th:if="${offer.status != 'REJECTED'}">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="submit" 
+                                            class="btn btn-danger w-100">
+                                        <i class="fas fa-times me-2"></i>Rechazar
+                                    </button>
+                                </form>
+
+                                <!-- Cambiar estado -->
+                                <form th:action="@{/admin/offers/{id}/status(id=${offer.id})}" 
+                                      method="post" 
+                                      class="mb-3">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <label for="status" class="form-label">Cambiar Estado</label>
+                                    <select class="form-select mb-2" id="status" name="status">
+                                        <option value="DRAFT" th:selected="${offer.status == 'DRAFT'}">Borrador</option>
+                                        <option value="PUBLISHED" th:selected="${offer.status == 'PUBLISHED'}">Publicada</option>
+                                        <option value="REJECTED" th:selected="${offer.status == 'REJECTED'}">Rechazada</option>
+                                        <option value="CLOSED" th:selected="${offer.status == 'CLOSED'}">Cerrada</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-save me-2"></i>Actualizar Estado
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        
+
+                        <!-- Zona de peligro -->
+                        <div class="card shadow-sm border-danger">
+                            <div class="card-header bg-danger text-white">
+                                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Zona de Peligro</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted small">Eliminar una oferta es permanente y no se puede deshacer.</p>
+                                <form th:action="@{/admin/offers/{id}/delete(id=${offer.id})}" 
+                                      method="post" 
+                                      class="delete-form"
+                                      data-message="¿Estás seguro de que deseas eliminar esta oferta? Esta acción no se puede deshacer.">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="submit" class="btn btn-danger w-100">
+                                        <i class="fas fa-trash me-2"></i>Eliminar Oferta
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
+

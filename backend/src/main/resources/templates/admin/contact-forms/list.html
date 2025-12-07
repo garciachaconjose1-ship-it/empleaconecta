@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Formularios de Contacto - EmpleaConecta</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="bg-light py-2">
+            <div class="container">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Formularios de Contacto</li>
+                </ol>
+            </div>
+        </nav>
+
+        <section class="py-5">
+            <div class="container">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                            <h1 class="display-5 fw-bold mb-0">
+                                <i class="fas fa-envelope me-2 text-primary"></i>Formularios de Contacto
+                            </h1>
+                            <a href="/dashboard" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Volver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mensaje de éxito/error -->
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                                <h4 class="mb-0" th:text="${totalPending}">0</h4>
+                                <small class="text-muted">Pendientes</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-eye fa-2x text-info mb-2"></i>
+                                <h4 class="mb-0" th:text="${totalRead}">0</h4>
+                                <small class="text-muted">Leídos</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                                <h4 class="mb-0" th:text="${totalResponded}">0</h4>
+                                <small class="text-muted">Respondidos</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-archive fa-2x text-secondary mb-2"></i>
+                                <h4 class="mb-0" th:text="${totalArchived}">0</h4>
+                                <small class="text-muted">Archivados</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtros -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <form method="get" th:action="@{/admin/contact-forms}" class="row g-3">
+                            <div class="col-md-4">
+                                <label for="status" class="form-label">Estado</label>
+                                <select class="form-select" id="status" name="status">
+                                    <option value="">Todos</option>
+                                    <option value="PENDING" th:selected="${selectedStatus == 'PENDING'}">Pendiente</option>
+                                    <option value="READ" th:selected="${selectedStatus == 'READ'}">Leído</option>
+                                    <option value="RESPONDED" th:selected="${selectedStatus == 'RESPONDED'}">Respondido</option>
+                                    <option value="ARCHIVED" th:selected="${selectedStatus == 'ARCHIVED'}">Archivado</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="type" class="form-label">Tipo</label>
+                                <select class="form-select" id="type" name="type">
+                                    <option value="">Todos</option>
+                                    <option value="CANDIDATE" th:selected="${selectedType == 'CANDIDATE'}">Candidato</option>
+                                    <option value="COMPANY" th:selected="${selectedType == 'COMPANY'}">Empresa</option>
+                                    <option value="ANONYMOUS" th:selected="${selectedType == 'ANONYMOUS'}">Anónimo</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-filter me-2"></i>Filtrar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Formularios de contacto -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list me-2"></i>Formularios 
+                            <span class="badge bg-light text-dark ms-2" th:text="${totalForms}">0</span>
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div th:if="${contactForms == null or #lists.isEmpty(contactForms)}" class="text-center py-5">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No hay formularios de contacto</p>
+                        </div>
+                        <div th:if="${contactForms != null and !#lists.isEmpty(contactForms)}" class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Email</th>
+                                        <th>Tipo</th>
+                                        <th>Asunto</th>
+                                        <th>Estado</th>
+                                        <th>Fecha</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="form : ${contactForms}">
+                                        <td>
+                                            <strong th:text="${form.name}">Nombre</strong>
+                                            <span th:if="${form.user != null}" class="badge bg-info ms-2">
+                                                <i class="fas fa-user-check me-1"></i>Usuario
+                                            </span>
+                                        </td>
+                                        <td th:text="${form.email}">email@ejemplo.com</td>
+                                        <td>
+                                            <span class="badge" 
+                                                  th:classappend="${form.type == 'CANDIDATE'} ? 'bg-primary' : 
+                                                                  (${form.type == 'COMPANY'} ? 'bg-warning text-dark' : 'bg-secondary')"
+                                                  th:text="${form.type == 'CANDIDATE'} ? 'Candidato' : 
+                                                           (${form.type == 'COMPANY'} ? 'Empresa' : 'Anónimo')">
+                                                Tipo
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span th:text="${#strings.abbreviate(form.subject, 50)}">Asunto</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge" 
+                                                  th:classappend="${form.status == 'PENDING'} ? 'bg-warning text-dark' : 
+                                                                  (${form.status == 'READ'} ? 'bg-info' : 
+                                                                  (${form.status == 'RESPONDED'} ? 'bg-success' : 'bg-secondary'))"
+                                                  th:text="${form.status == 'PENDING'} ? 'Pendiente' : 
+                                                           (${form.status == 'READ'} ? 'Leído' : 
+                                                           (${form.status == 'RESPONDED'} ? 'Respondido' : 'Archivado'))">
+                                                Estado
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <small th:text="${#temporals.format(form.createdAt, 'dd/MM/yyyy HH:mm')}">Fecha</small>
+                                        </td>
+                                        <td>
+                                            <a th:href="@{/admin/contact-forms/{id}(id=${form.id})}" 
+                                               class="btn btn-sm btn-primary">
+                                                <i class="fas fa-eye me-1"></i>Ver
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paginación -->
+                <div th:if="${totalPages > 1}" class="d-flex justify-content-between align-items-center mt-4">
+                    <div>
+                        <p class="text-muted mb-0">
+                            Mostrando página <span th:text="${currentPage}">1</span> de <span th:text="${totalPages}">1</span>
+                        </p>
+                    </div>
+                    <nav>
+                        <ul class="pagination mb-0">
+                            <!-- Previous button -->
+                            <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                                <a class="page-link" 
+                                   th:if="${currentPage > 1}"
+                                   th:href="@{/admin/contact-forms(page=${currentPage - 2}, size=10, status=${selectedStatus}, type=${selectedType})}"
+                                   aria-label="Anterior">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                                <span class="page-link disabled" th:if="${currentPage == 1}" aria-label="Anterior">
+                                    <i class="fas fa-chevron-left"></i>
+                                </span>
+                            </li>
+                            
+                            <!-- Page numbers -->
+                            <li th:each="pageNum : ${#numbers.sequence((currentPage - 2 < 1) ? 1 : (currentPage - 2), (currentPage + 2 > totalPages) ? totalPages : (currentPage + 2))}" 
+                                class="page-item" 
+                                th:classappend="${pageNum == currentPage} ? 'active'">
+                                <a class="page-link" 
+                                   th:href="@{/admin/contact-forms(page=${pageNum - 1}, size=10, status=${selectedStatus}, type=${selectedType})}"
+                                   th:text="${pageNum}">1</a>
+                            </li>
+
+                            <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                                <a class="page-link" 
+                                   th:if="${currentPage < totalPages}"
+                                   th:href="@{/admin/contact-forms(page=${currentPage}, size=10, status=${selectedStatus}, type=${selectedType})}"
+                                   aria-label="Siguiente">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                                <span class="page-link disabled" th:if="${currentPage == totalPages}" aria-label="Siguiente">
+                                    <i class="fas fa-chevron-right"></i>
+                                </span>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
+

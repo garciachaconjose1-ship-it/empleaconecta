@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Mis Empresas - EmpleaConecta</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <section class="py-5">
+            <div class="container">
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <h2><i class="fas fa-building me-2"></i>Mis Empresas</h2>
+                        <p class="text-muted">Gestiona tus empresas registradas</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <a href="/companies/create" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Registrar Nueva Empresa
+                        </a>
+                    </div>
+                </div>
+
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div class="row" th:if="${companies != null and !#lists.isEmpty(companies)}">
+                    <div th:each="company : ${companies}" class="col-md-6 mb-4">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-building me-2 text-primary"></i>
+                                    <span th:text="${company.name}">Nombre Empresa</span>
+                                </h5>
+                                <p class="card-text text-muted" th:if="${company.description}">
+                                    <span th:text="${#strings.abbreviate(company.description, 150)}">Descripción</span>
+                                </p>
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-industry me-1"></i>
+                                        <span th:text="${company.industry ?: 'No especificada'}">Industria</span>
+                                    </small>
+                                </div>
+                                <div class="mb-2" th:if="${company.location}">
+                                    <small class="text-muted">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        <span th:text="${company.location}">Ubicación</span>
+                                    </small>
+                                </div>
+                                <div class="mb-2" th:if="${company.companySize}">
+                                    <small class="text-muted">
+                                        <i class="fas fa-users me-1"></i>
+                                        <span th:text="${company.companySize}">Tamaño</span>
+                                    </small>
+                                </div>
+                                <div class="mt-3 d-flex gap-2">
+                                    <a th:href="@{/offers/create}" class="btn btn-sm btn-success">
+                                        <i class="fas fa-plus me-1"></i>Crear Oferta
+                                    </a>
+                                    <a th:href="@{/companies/{id}/manage-video(id=${company.id})}" 
+                                       class="btn btn-sm btn-secondary" 
+                                       title="Gestionar Video">
+                                        <i class="fas fa-video"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${companies == null or #lists.isEmpty(companies)}" class="text-center py-5">
+                    <i class="fas fa-building text-muted display-1 mb-3"></i>
+                    <h3 class="text-muted">No tienes empresas registradas</h3>
+                    <p class="text-muted">Registra tu empresa para poder publicar ofertas de trabajo</p>
+                    <a href="/companies/create" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Registrar Mi Primera Empresa
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
+
